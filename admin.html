@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — L'Atelier Des Verts</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --green-900:#0b4a2d; --green-700:#0f7a46; --green-600:#149a5a;
+    --gold-500:#cdb788; --gold-300:#e6d9bd;
+    --bg:#f8f6f0; --surface:#ffffff; --ink:#122018; --ink-soft:#44584c;
+    --line:#e3ddcd; --danger:#b5452f;
+    --shadow:0 18px 40px -22px rgba(11,74,45,.35);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1511; --surface:#111c16; --ink:#eef3ee; --ink-soft:#b9c6bc; --line:#23342a;
+      --shadow:0 18px 40px -22px rgba(0,0,0,.6); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1511; --surface:#111c16; --ink:#eef3ee; --ink-soft:#b9c6bc; --line:#23342a;
+    --shadow:0 18px 40px -22px rgba(0,0,0,.6); color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg); color:var(--ink); font-family:'Barlow',system-ui,sans-serif; font-size:16px; line-height:1.55}
+  h1,h2,.btn,label,.crest-name{font-family:'Oswald',system-ui,sans-serif; text-transform:uppercase}
+  h2{margin:0 0 4px 0; font-size:1.1rem; letter-spacing:.01em}
+  p{margin:0}
+  a{color:inherit}
+  img{max-width:100%; display:block}
+  [hidden]{display:none!important}
+  button{font:inherit}
+  code{background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.85em}
+  label{font-size:11.5px; letter-spacing:.07em; color:var(--ink-soft); display:block; margin-bottom:6px}
+  input[type="text"],input[type="file"],select,textarea{
+    width:100%; border:1px solid var(--line); border-radius:7px; padding:10px 12px;
+    background:var(--surface); color:var(--ink); font-family:'Barlow',sans-serif; font-size:.95rem;
+  }
+  textarea{resize:vertical; min-height:90px}
+  .field{margin-bottom:16px}
+
+  .wrap{max-width:1120px; margin:0 auto; padding-left:16px; padding-right:16px}
+
+  .top{background:var(--green-900); border-bottom:3px solid var(--gold-500); position:sticky; top:0; z-index:5}
+  .top .wrap{padding-block:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand img{height:32px; width:auto; flex:none}
+  .crest-name{color:#fff; font-size:13.5px; font-weight:600; letter-spacing:.03em}
+
+  .btn{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; letter-spacing:.06em; font-weight:600;
+    padding:10px 18px; border-radius:6px; text-decoration:none; border:1.5px solid transparent; cursor:pointer}
+  .btn-gold{background:var(--gold-500); color:#20190a}
+  .btn-gold:hover{background:var(--gold-300)}
+  .btn-ghost{border-color:rgba(255,255,255,.4); color:#fff; background:transparent}
+  .btn-ghost:hover{border-color:#fff; background:rgba(255,255,255,.08)}
+  .btn-danger{border-color:var(--danger); color:var(--danger); background:transparent}
+  .btn-danger:hover{background:var(--danger); color:#fff}
+  .btn[disabled]{opacity:.55; cursor:default}
+
+  main{padding-block:30px 60px}
+  .notice{
+    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--gold-500);
+    border-radius:8px; padding:16px 18px; margin-bottom:28px; font-size:.9rem; color:var(--ink-soft);
+  }
+  .notice strong{color:var(--ink)}
+  .notice ol{margin:10px 0 0 0; padding-left:20px}
+  .notice li{margin-bottom:4px}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start}
+  @media (max-width:860px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:var(--shadow); margin-bottom:28px}
+  .card .sub{color:var(--ink-soft); font-size:.88rem; margin-bottom:18px}
+  .msg{font-size:.85rem; margin-top:10px; min-height:1.2em}
+  .msg.ok{color:var(--green-700)}
+  .msg.err{color:var(--danger)}
+  .list{display:flex; flex-direction:column; gap:10px; margin-top:18px}
+  .row{display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--bg)}
+  .row img{width:46px; height:46px; border-radius:6px; object-fit:cover; flex:none; background:var(--line)}
+  .row .meta{min-width:0; flex:1}
+  .row .meta strong{display:block; font-size:.9rem; font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.03em}
+  .row .meta span{display:block; font-size:.8rem; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .row .del{flex:none; font-size:11px; padding:7px 10px}
+  .empty-hint{color:var(--ink-soft); font-size:.85rem; font-style:italic}
+  .feed-tag{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:11px; letter-spacing:.09em;
+    color:var(--green-900); background:var(--gold-300); padding:3px 9px; border-radius:999px}
+
+  .export-card{background:var(--green-900); color:#fff; border-radius:12px; padding:24px; margin-bottom:28px}
+  .export-card h2{color:var(--gold-300)}
+  .export-card p{color:#dcebe1; font-size:.9rem; margin-top:6px}
+  .export-card .btn-gold{margin-top:14px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo.png" alt="">
+      <span class="crest-name">Administration — L'Atelier Des Verts</span>
+    </div>
+    <a class="btn btn-ghost" href="index.html">Voir le site public</a>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="notice">
+    <strong>Comment ça marche ici :</strong> le site est hébergé sur GitHub Pages, qui ne permet pas d'enregistrer du contenu tout seul. Cette page prépare donc tout pour toi ; il reste une dernière étape manuelle sur GitHub.
+    <ol>
+      <li>Ajoute tes créations et tes actus ci-dessous (tout reste enregistré dans ce navigateur tant que tu ne fermes pas l'onglet).</li>
+      <li>Clique sur <strong>« Télécharger content.json »</strong> en bas de page.</li>
+      <li>Sur GitHub, remplace le fichier <code>content.json</code> de ton dépôt par celui que tu viens de télécharger (et ajoute les images téléchargées dans le dossier <code>images/</code> si tu en as ajouté).</li>
+    </ol>
+    Le site public lit ce fichier <code>content.json</code> automatiquement.
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Ajouter une création</h2>
+        <p class="sub">Choisis une image, une catégorie, une légende si tu veux.</p>
+        <form id="cr-form">
+          <div class="field">
+            <label for="cr-file">Image</label>
+            <input type="file" id="cr-file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+          </div>
+          <div class="field">
+            <label for="cr-cat">Catégorie</label>
+            <select id="cr-cat">
+              <option>Affiche de match</option>
+              <option>Compo probable</option>
+              <option>Visuel mercato</option>
+              <option>Visuel d'ambiance</option>
+              <option>Autre création</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cr-note">Légende (optionnel)</label>
+            <input type="text" id="cr-note" placeholder="Ex. ASSE – Grenoble, 14 janvier">
+          </div>
+          <button class="btn btn-gold" type="submit">Ajouter la création</button>
+          <p class="msg" id="cr-msg"></p>
+        </form>
+        <div class="list" id="cr-list"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Publier une actu</h2>
+        <p class="sub">Un petit post pour le fil "Dernières publications".</p>
+        <form id="actu-form">
+          <div class="field">
+            <label for="actu-tag">Rubrique</label>
+            <select id="actu-tag">
+              <option>Les indispensables</option>
+              <option>Mercato</option>
+              <option>Jour de match</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="actu-title">Titre</label>
+            <input type="text" id="actu-title" placeholder="Ex. Un nouveau venu à l'entraînement" required>
+          </div>
+          <div class="field">
+            <label for="actu-body">Texte</label>
+            <textarea id="actu-body" placeholder="Le détail de l'info..." required></textarea>
+          </div>
+          <button class="btn btn-gold" type="submit">Ajouter l'actu</button>
+          <p class="msg" id="actu-msg"></p>
+        </form>
+        <div class="list" id="actu-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="export-card">
+    <h2>Mettre le site à jour</h2>
+    <p>Télécharge le fichier <code>content.json</code> à jour, puis dépose-le (avec les images listées ci-dessous) sur ton dépôt GitHub pour que les changements apparaissent sur le site.</p>
+    <button class="btn btn-gold" id="export-btn" type="button">Télécharger content.json</button>
+    <div id="image-list" style="margin-top:16px"></div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'adv_admin_content_v1';
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtDate(iso){
+    try{ return new Date(iso).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'}); }
+    catch(e){ return ''; }
+  }
+  function slugify(s){
+    return String(s || 'image').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'image';
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return { creations: [], actus: [] };
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var state = loadState();
+  // fileBlobs maps a creation's id to its chosen File, kept only in memory
+  // (not localStorage) so the export step can offer the real image files.
+  var fileBlobs = {};
+
+  function setMsg(id, text, ok){
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg ' + (ok ? 'ok' : (text ? 'err' : ''));
+  }
+
+  function renderCreations(){
+    var el = document.getElementById('cr-list');
+    if(state.creations.length === 0){
+      el.innerHTML = '<p class="empty-hint">Aucune création ajoutée pour le moment.</p>';
+      return;
+    }
+    el.innerHTML = state.creations.slice().reverse().map(function(c){
+      var thumb = fileBlobs[c.id] ? URL.createObjectURL(fileBlobs[c.id]) : ('images/' + c.image);
+      return '<div class="row">' +
+        '<img src="' + esc(thumb) + '" alt="">' +
+        '<div class="meta"><strong>' + esc(c.category || '') + '</strong><span>' + esc(c.note || c.image) + '</span></div>' +
+        '<button type="button" class="btn btn-danger del" data-kind="creation" data-id="' + esc(c.id) + '">Supprimer</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderActus(){
+    var el = document.getElementById('actu-list');
+    if(state.actus.length === 0){
+      el.innerHTML = '<p class="empty-hint">Aucune actu ajoutée pour le moment.</p>';
+      return;
+    }
+    el.innerHTML = state.actus.slice().reverse().map(function(a){
+      return '<div class="row">' +
+        '<div class="meta"><strong>' + esc(a.title || '') + '</strong><span><span class="feed-tag">' + esc(a.tag || '') + '</span> · ' + esc(fmtDate(a.date)) + '</span></div>' +
+        '<button type="button" class="btn btn-danger del" data-kind="actu" data-id="' + esc(a.id) + '">Supprimer</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderImageList(){
+    var el = document.getElementById('image-list');
+    var withFiles = state.creations.filter(function(c){ return fileBlobs[c.id]; });
+    if(withFiles.length === 0){ el.innerHTML = ''; return; }
+    el.innerHTML = '<p style="color:#dcebe1;font-size:.85rem;margin-bottom:8px">Images à ajouter dans le dossier <code style="background:rgba(255,255,255,.12);border:none;color:#fff">images/</code> du dépôt :</p>' +
+      withFiles.map(function(c){
+        return '<a class="btn btn-ghost" style="margin:4px 6px 4px 0" download="' + esc(c.image) + '" href="' + URL.createObjectURL(fileBlobs[c.id]) + '">' + esc(c.image) + '</a>';
+      }).join('');
+  }
+
+  function renderAll(){
+    renderCreations();
+    renderActus();
+    renderImageList();
+  }
+
+  document.getElementById('cr-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fileInput = document.getElementById('cr-file');
+    var file = fileInput.files && fileInput.files[0];
+    if(!file){ setMsg('cr-msg', 'Choisis une image.', false); return; }
+    var cat = document.getElementById('cr-cat').value;
+    var note = document.getElementById('cr-note').value.trim();
+    var id = 'c' + Date.now();
+    var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    var filename = id + '-' + slugify(cat) + '.' + ext;
+    fileBlobs[id] = file;
+    state.creations.push({ id: id, image: filename, category: cat, note: note, date: new Date().toISOString() });
+    saveState();
+    renderAll();
+    setMsg('cr-msg', 'Création ajoutée. Pense à l\'inclure dans l\'export.', true);
+    e.target.reset();
+  });
+
+  document.getElementById('actu-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var tag = document.getElementById('actu-tag').value;
+    var title = document.getElementById('actu-title').value.trim();
+    var body = document.getElementById('actu-body').value.trim();
+    if(!title || !body){ setMsg('actu-msg', 'Titre et texte sont requis.', false); return; }
+    state.actus.push({ id: 'a' + Date.now(), tag: tag, title: title, body: body, date: new Date().toISOString() });
+    saveState();
+    renderAll();
+    setMsg('actu-msg', 'Actu ajoutée.', true);
+    e.target.reset();
+  });
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('.del');
+    if(!btn) return;
+    var kind = btn.getAttribute('data-kind');
+    var id = btn.getAttribute('data-id');
+    if(kind === 'creation'){
+      state.creations = state.creations.filter(function(c){ return c.id !== id; });
+      delete fileBlobs[id];
+    } else {
+      state.actus = state.actus.filter(function(a){ return a.id !== id; });
+    }
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('export-btn').addEventListener('click', function(){
+    var data = { creations: state.creations, actus: state.actus };
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'content.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
