@@ -6,6 +6,11 @@
 <title>Administration — L'Atelier Des Verts</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="firebase-config.js"></script>
 <style>
   :root{
     --green-900:#0b4a2d; --green-700:#0f7a46; --green-600:#149a5a;
@@ -29,15 +34,15 @@
   html,body{margin:0;padding:0}
   body{background:var(--bg); color:var(--ink); font-family:'Barlow',system-ui,sans-serif; font-size:16px; line-height:1.55}
   h1,h2,.btn,label,.crest-name{font-family:'Oswald',system-ui,sans-serif; text-transform:uppercase}
+  h1{font-size:1.4rem; margin:0 0 10px 0}
   h2{margin:0 0 4px 0; font-size:1.1rem; letter-spacing:.01em}
   p{margin:0}
   a{color:inherit}
   img{max-width:100%; display:block}
   [hidden]{display:none!important}
   button{font:inherit}
-  code{background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.85em}
   label{font-size:11.5px; letter-spacing:.07em; color:var(--ink-soft); display:block; margin-bottom:6px}
-  input[type="text"],input[type="file"],select,textarea{
+  input[type="text"],input[type="email"],input[type="password"],input[type="file"],select,textarea{
     width:100%; border:1px solid var(--line); border-radius:7px; padding:10px 12px;
     background:var(--surface); color:var(--ink); font-family:'Barlow',sans-serif; font-size:.95rem;
   }
@@ -58,19 +63,13 @@
   .btn-gold:hover{background:var(--gold-300)}
   .btn-ghost{border-color:rgba(255,255,255,.4); color:#fff; background:transparent}
   .btn-ghost:hover{border-color:#fff; background:rgba(255,255,255,.08)}
+  .btn-outline{border-color:var(--green-600); color:var(--green-700); background:transparent}
+  .btn-outline:hover{background:var(--green-600); color:#fff}
   .btn-danger{border-color:var(--danger); color:var(--danger); background:transparent}
   .btn-danger:hover{background:var(--danger); color:#fff}
   .btn[disabled]{opacity:.55; cursor:default}
 
   main{padding-block:30px 60px}
-  .notice{
-    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--gold-500);
-    border-radius:8px; padding:16px 18px; margin-bottom:28px; font-size:.9rem; color:var(--ink-soft);
-  }
-  .notice strong{color:var(--ink)}
-  .notice ol{margin:10px 0 0 0; padding-left:20px}
-  .notice li{margin-bottom:4px}
-
   .grid{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start}
   @media (max-width:860px){ .grid{grid-template-columns:1fr} }
   .card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:var(--shadow); margin-bottom:28px}
@@ -89,10 +88,10 @@
   .feed-tag{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:11px; letter-spacing:.09em;
     color:var(--green-900); background:var(--gold-300); padding:3px 9px; border-radius:999px}
 
-  .export-card{background:var(--green-900); color:#fff; border-radius:12px; padding:24px; margin-bottom:28px}
-  .export-card h2{color:var(--gold-300)}
-  .export-card p{color:#dcebe1; font-size:.9rem; margin-top:6px}
-  .export-card .btn-gold{margin-top:14px}
+  .gate{max-width:420px; margin:90px auto; text-align:center; padding:0 16px}
+  .gate .card{text-align:left}
+  .gate p.lede{color:var(--ink-soft); margin-bottom:22px; text-align:center}
+  .loading{max-width:460px; margin:90px auto; text-align:center; padding:0 16px; color:var(--ink-soft)}
 </style>
 </head>
 <body>
@@ -103,91 +102,108 @@
       <img src="logo.png" alt="">
       <span class="crest-name">Administration — L'Atelier Des Verts</span>
     </div>
-    <a class="btn btn-ghost" href="index.html">Voir le site public</a>
+    <div style="display:flex; gap:10px; align-items:center">
+      <button class="btn btn-ghost" id="logout-btn" hidden type="button" style="color:#fff;border-color:rgba(255,255,255,.4)">Se déconnecter</button>
+      <a class="btn btn-ghost" href="index.html" style="color:#fff;border-color:rgba(255,255,255,.4)">Voir le site public</a>
+    </div>
   </div>
 </div>
 
-<main class="wrap">
-  <div class="notice">
-    <strong>Comment ça marche ici :</strong> le site est hébergé sur GitHub Pages, qui ne permet pas d'enregistrer du contenu tout seul. Cette page prépare donc tout pour toi ; il reste une dernière étape manuelle sur GitHub.
-    <ol>
-      <li>Ajoute tes créations et tes actus ci-dessous (tout reste enregistré dans ce navigateur tant que tu ne fermes pas l'onglet).</li>
-      <li>Clique sur <strong>« Télécharger content.json »</strong> en bas de page.</li>
-      <li>Sur GitHub, remplace le fichier <code>content.json</code> de ton dépôt par celui que tu viens de télécharger (et ajoute les images téléchargées dans le dossier <code>images/</code> si tu en as ajouté).</li>
-    </ol>
-    Le site public lit ce fichier <code>content.json</code> automatiquement.
-  </div>
+<div id="loading" class="loading"><p>Connexion…</p></div>
 
-  <div class="grid">
-    <div>
-      <div class="card">
-        <h2>Ajouter une création</h2>
-        <p class="sub">Choisis une image, une catégorie, une légende si tu veux.</p>
-        <form id="cr-form">
-          <div class="field">
-            <label for="cr-file">Image</label>
-            <input type="file" id="cr-file" accept="image/png,image/jpeg,image/webp,image/gif" required>
-          </div>
-          <div class="field">
-            <label for="cr-cat">Catégorie</label>
-            <select id="cr-cat">
-              <option>Affiche de match</option>
-              <option>Compo probable</option>
-              <option>Visuel mercato</option>
-              <option>Visuel d'ambiance</option>
-              <option>Autre création</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cr-note">Légende (optionnel)</label>
-            <input type="text" id="cr-note" placeholder="Ex. ASSE – Grenoble, 14 janvier">
-          </div>
-          <button class="btn btn-gold" type="submit">Ajouter la création</button>
-          <p class="msg" id="cr-msg"></p>
-        </form>
-        <div class="list" id="cr-list"></div>
+<div id="gate" class="gate" hidden>
+  <p class="lede">Connecte-toi pour gérer le site.</p>
+  <div class="card">
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="login-pass">Mot de passe</label>
+        <input type="password" id="login-pass" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-gold" type="submit" style="width:100%; justify-content:center">Se connecter</button>
+      <p class="msg" id="login-msg"></p>
+    </form>
+  </div>
+</div>
+
+<div id="dash" hidden>
+  <main class="wrap">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Ajouter une création</h2>
+          <p class="sub">Une image, une catégorie, une légende si tu veux. Elle apparaît tout de suite sur le site.</p>
+          <form id="cr-form">
+            <div class="field">
+              <label for="cr-file">Image</label>
+              <input type="file" id="cr-file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+            </div>
+            <div class="field">
+              <label for="cr-cat">Catégorie</label>
+              <select id="cr-cat">
+                <option>Affiche de match</option>
+                <option>Compo probable</option>
+                <option>Visuel mercato</option>
+                <option>Visuel d'ambiance</option>
+                <option>Autre création</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cr-note">Légende (optionnel)</label>
+              <input type="text" id="cr-note" placeholder="Ex. ASSE – Grenoble, 14 janvier">
+            </div>
+            <button class="btn btn-gold" type="submit" id="cr-submit">Publier la création</button>
+            <p class="msg" id="cr-msg"></p>
+          </form>
+          <div class="list" id="cr-list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Publier une actu</h2>
+          <p class="sub">Un petit post pour le fil "Dernières publications" de la partie Actu des Verts.</p>
+          <form id="actu-form">
+            <div class="field">
+              <label for="actu-tag">Rubrique</label>
+              <select id="actu-tag">
+                <option>Les indispensables</option>
+                <option>Mercato</option>
+                <option>Jour de match</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="actu-title">Titre</label>
+              <input type="text" id="actu-title" placeholder="Ex. Un nouveau venu à l'entraînement" required>
+            </div>
+            <div class="field">
+              <label for="actu-body">Texte</label>
+              <textarea id="actu-body" placeholder="Le détail de l'info..." required></textarea>
+            </div>
+            <button class="btn btn-gold" type="submit" id="actu-submit">Publier l'actu</button>
+            <p class="msg" id="actu-msg"></p>
+          </form>
+          <div class="list" id="actu-list"></div>
+        </div>
       </div>
     </div>
-    <div>
-      <div class="card">
-        <h2>Publier une actu</h2>
-        <p class="sub">Un petit post pour le fil "Dernières publications".</p>
-        <form id="actu-form">
-          <div class="field">
-            <label for="actu-tag">Rubrique</label>
-            <select id="actu-tag">
-              <option>Les indispensables</option>
-              <option>Mercato</option>
-              <option>Jour de match</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="actu-title">Titre</label>
-            <input type="text" id="actu-title" placeholder="Ex. Un nouveau venu à l'entraînement" required>
-          </div>
-          <div class="field">
-            <label for="actu-body">Texte</label>
-            <textarea id="actu-body" placeholder="Le détail de l'info..." required></textarea>
-          </div>
-          <button class="btn btn-gold" type="submit">Ajouter l'actu</button>
-          <p class="msg" id="actu-msg"></p>
-        </form>
-        <div class="list" id="actu-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="export-card">
-    <h2>Mettre le site à jour</h2>
-    <p>Télécharge le fichier <code>content.json</code> à jour, puis dépose-le (avec les images listées ci-dessous) sur ton dépôt GitHub pour que les changements apparaissent sur le site.</p>
-    <button class="btn btn-gold" id="export-btn" type="button">Télécharger content.json</button>
-    <div id="image-list" style="margin-top:16px"></div>
-  </div>
-</main>
+  </main>
+</div>
 
 <script>
 (function(){
-  var STORAGE_KEY = 'adv_admin_content_v1';
+  if(typeof firebaseConfig === 'undefined' || !firebaseConfig.apiKey || firebaseConfig.apiKey.indexOf('COLLE_ICI') !== -1){
+    document.getElementById('loading').innerHTML =
+      '<p><strong>Configuration Firebase manquante.</strong><br>Ouvre <code>firebase-config.js</code> et colle les clés de ton projet Firebase (voir le README).</p>';
+    return;
+  }
+
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+  var storage = firebase.storage();
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -198,57 +214,57 @@
     try{ return new Date(iso).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'}); }
     catch(e){ return ''; }
   }
+  function setMsg(id, text, ok){
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg ' + (ok ? 'ok' : (text ? 'err' : ''));
+  }
   function slugify(s){
     return String(s || 'image').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'image';
   }
 
-  function loadState(){
-    try{
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if(raw) return JSON.parse(raw);
-    }catch(e){}
-    return { creations: [], actus: [] };
-  }
-  function saveState(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
-  }
+  // ---------- Login ----------
+  document.getElementById('login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('login-email').value.trim();
+    var pass = document.getElementById('login-pass').value;
+    setMsg('login-msg', 'Connexion...', true);
+    auth.signInWithEmailAndPassword(email, pass).catch(function(err){
+      setMsg('login-msg', 'Identifiants incorrects.', false);
+    });
+  });
+  document.getElementById('logout-btn').addEventListener('click', function(){
+    auth.signOut();
+  });
 
-  var state = loadState();
-  // fileBlobs maps a creation's id to its chosen File, kept only in memory
-  // (not localStorage) so the export step can offer the real image files.
-  var fileBlobs = {};
-
-  function setMsg(id, text, ok){
-    var el = document.getElementById(id);
-    el.textContent = text;
-    el.className = 'msg ' + (ok ? 'ok' : (text ? 'err' : ''));
-  }
-
+  // ---------- Creations ----------
+  var creationsCache = [];
   function renderCreations(){
     var el = document.getElementById('cr-list');
-    if(state.creations.length === 0){
-      el.innerHTML = '<p class="empty-hint">Aucune création ajoutée pour le moment.</p>';
+    if(creationsCache.length === 0){
+      el.innerHTML = '<p class="empty-hint">Aucune création publiée pour le moment.</p>';
       return;
     }
-    el.innerHTML = state.creations.slice().reverse().map(function(c){
-      var thumb = fileBlobs[c.id] ? URL.createObjectURL(fileBlobs[c.id]) : ('images/' + c.image);
+    el.innerHTML = creationsCache.map(function(c){
       return '<div class="row">' +
-        '<img src="' + esc(thumb) + '" alt="">' +
-        '<div class="meta"><strong>' + esc(c.category || '') + '</strong><span>' + esc(c.note || c.image) + '</span></div>' +
+        '<img src="' + esc(c.image) + '" alt="">' +
+        '<div class="meta"><strong>' + esc(c.category || '') + '</strong><span>' + esc(c.note || fmtDate(c.date)) + '</span></div>' +
         '<button type="button" class="btn btn-danger del" data-kind="creation" data-id="' + esc(c.id) + '">Supprimer</button>' +
         '</div>';
     }).join('');
   }
 
+  // ---------- Actus ----------
+  var actusCache = [];
   function renderActus(){
     var el = document.getElementById('actu-list');
-    if(state.actus.length === 0){
-      el.innerHTML = '<p class="empty-hint">Aucune actu ajoutée pour le moment.</p>';
+    if(actusCache.length === 0){
+      el.innerHTML = '<p class="empty-hint">Aucune actu publiée pour le moment.</p>';
       return;
     }
-    el.innerHTML = state.actus.slice().reverse().map(function(a){
+    el.innerHTML = actusCache.map(function(a){
       return '<div class="row">' +
         '<div class="meta"><strong>' + esc(a.title || '') + '</strong><span><span class="feed-tag">' + esc(a.tag || '') + '</span> · ' + esc(fmtDate(a.date)) + '</span></div>' +
         '<button type="button" class="btn btn-danger del" data-kind="actu" data-id="' + esc(a.id) + '">Supprimer</button>' +
@@ -256,21 +272,26 @@
     }).join('');
   }
 
-  function renderImageList(){
-    var el = document.getElementById('image-list');
-    var withFiles = state.creations.filter(function(c){ return fileBlobs[c.id]; });
-    if(withFiles.length === 0){ el.innerHTML = ''; return; }
-    el.innerHTML = '<p style="color:#dcebe1;font-size:.85rem;margin-bottom:8px">Images à ajouter dans le dossier <code style="background:rgba(255,255,255,.12);border:none;color:#fff">images/</code> du dépôt :</p>' +
-      withFiles.map(function(c){
-        return '<a class="btn btn-ghost" style="margin:4px 6px 4px 0" download="' + esc(c.image) + '" href="' + URL.createObjectURL(fileBlobs[c.id]) + '">' + esc(c.image) + '</a>';
-      }).join('');
-  }
-
-  function renderAll(){
-    renderCreations();
-    renderActus();
-    renderImageList();
-  }
+  var armed = {};
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('.del');
+    if(!btn) return;
+    var kind = btn.getAttribute('data-kind');
+    var id = btn.getAttribute('data-id');
+    var key = kind + ':' + id;
+    if(armed[key]){
+      clearTimeout(armed[key]);
+      delete armed[key];
+      var col = kind === 'creation' ? 'creations' : 'actus';
+      db.collection(col).doc(id).delete().catch(function(){});
+    } else {
+      btn.textContent = 'Confirmer ?';
+      armed[key] = setTimeout(function(){
+        btn.textContent = 'Supprimer';
+        delete armed[key];
+      }, 4000);
+    }
+  });
 
   document.getElementById('cr-form').addEventListener('submit', function(e){
     e.preventDefault();
@@ -279,15 +300,26 @@
     if(!file){ setMsg('cr-msg', 'Choisis une image.', false); return; }
     var cat = document.getElementById('cr-cat').value;
     var note = document.getElementById('cr-note').value.trim();
-    var id = 'c' + Date.now();
+    var submitBtn = document.getElementById('cr-submit');
+    submitBtn.disabled = true;
+    setMsg('cr-msg', 'Envoi en cours...', true);
+
     var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    var filename = id + '-' + slugify(cat) + '.' + ext;
-    fileBlobs[id] = file;
-    state.creations.push({ id: id, image: filename, category: cat, note: note, date: new Date().toISOString() });
-    saveState();
-    renderAll();
-    setMsg('cr-msg', 'Création ajoutée. Pense à l\'inclure dans l\'export.', true);
-    e.target.reset();
+    var path = 'creations/' + Date.now() + '-' + slugify(cat) + '.' + ext;
+    storage.ref(path).put(file).then(function(snap){
+      return snap.ref.getDownloadURL();
+    }).then(function(url){
+      return db.collection('creations').add({
+        image: url, category: cat, note: note, date: new Date().toISOString()
+      });
+    }).then(function(){
+      setMsg('cr-msg', 'Création publiée.', true);
+      document.getElementById('cr-form').reset();
+    }).catch(function(err){
+      setMsg('cr-msg', "Échec de l'envoi (" + (err && err.code || 'erreur') + ").", false);
+    }).finally(function(){
+      submitBtn.disabled = false;
+    });
   });
 
   document.getElementById('actu-form').addEventListener('submit', function(e){
@@ -296,42 +328,58 @@
     var title = document.getElementById('actu-title').value.trim();
     var body = document.getElementById('actu-body').value.trim();
     if(!title || !body){ setMsg('actu-msg', 'Titre et texte sont requis.', false); return; }
-    state.actus.push({ id: 'a' + Date.now(), tag: tag, title: title, body: body, date: new Date().toISOString() });
-    saveState();
-    renderAll();
-    setMsg('actu-msg', 'Actu ajoutée.', true);
-    e.target.reset();
+    var submitBtn = document.getElementById('actu-submit');
+    submitBtn.disabled = true;
+    setMsg('actu-msg', 'Publication en cours...', true);
+    db.collection('actus').add({
+      tag: tag, title: title, body: body, date: new Date().toISOString()
+    }).then(function(){
+      setMsg('actu-msg', 'Actu publiée.', true);
+      document.getElementById('actu-form').reset();
+    }).catch(function(err){
+      setMsg('actu-msg', "Échec de la publication (" + (err && err.code || 'erreur') + ").", false);
+    }).finally(function(){
+      submitBtn.disabled = false;
+    });
   });
 
-  document.addEventListener('click', function(e){
-    var btn = e.target.closest && e.target.closest('.del');
-    if(!btn) return;
-    var kind = btn.getAttribute('data-kind');
-    var id = btn.getAttribute('data-id');
-    if(kind === 'creation'){
-      state.creations = state.creations.filter(function(c){ return c.id !== id; });
-      delete fileBlobs[id];
+  var unsubscribers = [];
+  function subscribe(){
+    unsubscribers.push(
+      db.collection('creations').orderBy('date','desc').limit(24).onSnapshot(function(snap){
+        creationsCache = snap.docs.map(function(d){
+          var data = d.data() || {};
+          return { id: d.id, image: data.image, category: data.category, note: data.note, date: data.date };
+        });
+        renderCreations();
+      })
+    );
+    unsubscribers.push(
+      db.collection('actus').orderBy('date','desc').limit(20).onSnapshot(function(snap){
+        actusCache = snap.docs.map(function(d){
+          var data = d.data() || {};
+          return { id: d.id, tag: data.tag, title: data.title, body: data.body, date: data.date };
+        });
+        renderActus();
+      })
+    );
+  }
+
+  auth.onAuthStateChanged(function(user){
+    document.getElementById('loading').hidden = true;
+    unsubscribers.forEach(function(u){ u(); });
+    unsubscribers = [];
+    if(user){
+      document.getElementById('gate').hidden = true;
+      document.getElementById('dash').hidden = false;
+      document.getElementById('logout-btn').hidden = false;
+      subscribe();
     } else {
-      state.actus = state.actus.filter(function(a){ return a.id !== id; });
+      document.getElementById('gate').hidden = false;
+      document.getElementById('dash').hidden = true;
+      document.getElementById('logout-btn').hidden = true;
     }
-    saveState();
-    renderAll();
   });
-
-  document.getElementById('export-btn').addEventListener('click', function(){
-    var data = { creations: state.creations, actus: state.actus };
-    var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'content.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-  });
-
-  renderAll();
 })();
 </script>
 </body>

@@ -7,6 +7,9 @@
 <meta name="description" content="L'Atelier Des Verts — page de supporter passionné de l'AS Saint-Étienne : créations graphiques, affiches de match et actu des Verts.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <style>
   :root{
     --green-900:#0b4a2d;
@@ -417,22 +420,27 @@
     }).join('');
   }
 
-  fetch('content.json', {cache:'no-store'}).then(function(r){
-    if(!r.ok) throw new Error('no content.json');
-    return r.json();
-  }).then(function(data){
-    var creations = (data.creations || []).slice().sort(function(a,b){
-      return new Date(b.date||0) - new Date(a.date||0);
-    });
-    var actus = (data.actus || []).slice().sort(function(a,b){
-      return new Date(b.date||0) - new Date(a.date||0);
-    });
-    renderGallery(creations);
-    renderPosts(actus);
-  }).catch(function(){
-    // content.json absent, unreachable (file:// without a server) or malformed:
-    // the page keeps its placeholder state, which is already in the HTML.
-  });
+  // Live content from Firebase (Firestore). If firebase-config.js still has
+  // placeholder keys, or the project isn't reachable, the page simply keeps
+  // the placeholder state already in the HTML — nothing breaks.
+  try{
+    if(typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('COLLE_ICI') === -1){
+      firebase.initializeApp(firebaseConfig);
+      var db = firebase.firestore();
+
+      db.collection('creations').orderBy('date','desc').limit(24)
+        .onSnapshot(function(snap){
+          var list = snap.docs.map(function(d){ return d.data(); });
+          renderGallery(list);
+        }, function(err){ console.warn('creations:', err); });
+
+      db.collection('actus').orderBy('date','desc').limit(20)
+        .onSnapshot(function(snap){
+          var list = snap.docs.map(function(d){ return d.data(); });
+          renderPosts(list);
+        }, function(err){ console.warn('actus:', err); });
+    }
+  }catch(e){ console.warn('Firebase indisponible :', e); }
 })();
 </script>
 </body>
