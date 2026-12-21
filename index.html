@@ -7,9 +7,8 @@
 <meta name="description" content="L'Atelier Des Verts — page de supporter passionné de l'AS Saint-Étienne : créations graphiques, affiches de match et actu des Verts.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
 <style>
   :root{
     --green-900:#0b4a2d;
@@ -420,27 +419,45 @@
     }).join('');
   }
 
-  // Live content from Firebase (Firestore). If firebase-config.js still has
-  // placeholder keys, or the project isn't reachable, the page simply keeps
-  // the placeholder state already in the HTML — nothing breaks.
+  // Live content from Supabase. If supabase-config.js still has placeholder
+  // keys, or the project isn't reachable, the page simply keeps the
+  // placeholder state already in the HTML — nothing breaks.
   try{
-    if(typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('COLLE_ICI') === -1){
-      firebase.initializeApp(firebaseConfig);
-      var db = firebase.firestore();
+    if(typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL.indexOf('COLLE_ICI') === -1){
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      db.collection('creations').orderBy('date','desc').limit(24)
-        .onSnapshot(function(snap){
-          var list = snap.docs.map(function(d){ return d.data(); });
-          renderGallery(list);
-        }, function(err){ console.warn('creations:', err); });
+      function loadCreations(){
+        sb.from('creations').select('*').order('created_at', {ascending:false}).limit(24)
+          .then(function(res){
+            if(res.error){ console.warn('creations:', res.error); return; }
+            renderGallery(res.data.map(function(c){
+              return { image:c.image_url, category:c.category, note:c.note };
+            }));
+          });
+      }
+      function loadActus(){
+        sb.from('actus').select('*').order('created_at', {ascending:false}).limit(20)
+          .then(function(res){
+            if(res.error){ console.warn('actus:', res.error); return; }
+            renderPosts(res.data.map(function(a){
+              return { tag:a.tag, title:a.title, body:a.body, date:a.created_at };
+            }));
+          });
+      }
 
-      db.collection('actus').orderBy('date','desc').limit(20)
-        .onSnapshot(function(snap){
-          var list = snap.docs.map(function(d){ return d.data(); });
-          renderPosts(list);
-        }, function(err){ console.warn('actus:', err); });
+      loadCreations();
+      loadActus();
+
+      // Live updates: re-read on any change rather than patching rows in
+      // place, which keeps this simple and is cheap at this site's scale.
+      sb.channel('public:creations')
+        .on('postgres_changes', {event:'*', schema:'public', table:'creations'}, loadCreations)
+        .subscribe();
+      sb.channel('public:actus')
+        .on('postgres_changes', {event:'*', schema:'public', table:'actus'}, loadActus)
+        .subscribe();
     }
-  }catch(e){ console.warn('Firebase indisponible :', e); }
+  }catch(e){ console.warn('Supabase indisponible :', e); }
 })();
 </script>
 </body>

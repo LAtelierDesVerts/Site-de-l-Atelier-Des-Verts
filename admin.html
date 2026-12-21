@@ -6,11 +6,8 @@
 <title>Administration — L'Atelier Des Verts</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
 <style>
   :root{
     --green-900:#0b4a2d; --green-700:#0f7a46; --green-600:#149a5a;
@@ -41,6 +38,7 @@
   img{max-width:100%; display:block}
   [hidden]{display:none!important}
   button{font:inherit}
+  code{background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.85em}
   label{font-size:11.5px; letter-spacing:.07em; color:var(--ink-soft); display:block; margin-bottom:6px}
   input[type="text"],input[type="email"],input[type="password"],input[type="file"],select,textarea{
     width:100%; border:1px solid var(--line); border-radius:7px; padding:10px 12px;
@@ -63,8 +61,6 @@
   .btn-gold:hover{background:var(--gold-300)}
   .btn-ghost{border-color:rgba(255,255,255,.4); color:#fff; background:transparent}
   .btn-ghost:hover{border-color:#fff; background:rgba(255,255,255,.08)}
-  .btn-outline{border-color:var(--green-600); color:var(--green-700); background:transparent}
-  .btn-outline:hover{background:var(--green-600); color:#fff}
   .btn-danger{border-color:var(--danger); color:var(--danger); background:transparent}
   .btn-danger:hover{background:var(--danger); color:#fff}
   .btn[disabled]{opacity:.55; cursor:default}
@@ -194,16 +190,13 @@
 
 <script>
 (function(){
-  if(typeof firebaseConfig === 'undefined' || !firebaseConfig.apiKey || firebaseConfig.apiKey.indexOf('COLLE_ICI') !== -1){
+  if(typeof SUPABASE_URL === 'undefined' || SUPABASE_URL.indexOf('COLLE_ICI') !== -1){
     document.getElementById('loading').innerHTML =
-      '<p><strong>Configuration Firebase manquante.</strong><br>Ouvre <code>firebase-config.js</code> et colle les clés de ton projet Firebase (voir le README).</p>';
+      '<p><strong>Configuration Supabase manquante.</strong><br>Ouvre <code>supabase-config.js</code> et colle l\'URL et la clé de ton projet Supabase (voir le README).</p>';
     return;
   }
 
-  firebase.initializeApp(firebaseConfig);
-  var auth = firebase.auth();
-  var db = firebase.firestore();
-  var storage = firebase.storage();
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -231,45 +224,54 @@
     var email = document.getElementById('login-email').value.trim();
     var pass = document.getElementById('login-pass').value;
     setMsg('login-msg', 'Connexion...', true);
-    auth.signInWithEmailAndPassword(email, pass).catch(function(err){
-      setMsg('login-msg', 'Identifiants incorrects.', false);
+    sb.auth.signInWithPassword({ email: email, password: pass }).then(function(res){
+      if(res.error){ setMsg('login-msg', 'Identifiants incorrects.', false); }
     });
   });
   document.getElementById('logout-btn').addEventListener('click', function(){
-    auth.signOut();
+    sb.auth.signOut();
   });
 
   // ---------- Creations ----------
-  var creationsCache = [];
-  function renderCreations(){
+  function renderCreations(rows){
     var el = document.getElementById('cr-list');
-    if(creationsCache.length === 0){
+    if(!rows || rows.length === 0){
       el.innerHTML = '<p class="empty-hint">Aucune création publiée pour le moment.</p>';
       return;
     }
-    el.innerHTML = creationsCache.map(function(c){
+    el.innerHTML = rows.map(function(c){
       return '<div class="row">' +
-        '<img src="' + esc(c.image) + '" alt="">' +
-        '<div class="meta"><strong>' + esc(c.category || '') + '</strong><span>' + esc(c.note || fmtDate(c.date)) + '</span></div>' +
+        '<img src="' + esc(c.image_url) + '" alt="">' +
+        '<div class="meta"><strong>' + esc(c.category || '') + '</strong><span>' + esc(c.note || fmtDate(c.created_at)) + '</span></div>' +
         '<button type="button" class="btn btn-danger del" data-kind="creation" data-id="' + esc(c.id) + '">Supprimer</button>' +
         '</div>';
     }).join('');
   }
 
   // ---------- Actus ----------
-  var actusCache = [];
-  function renderActus(){
+  function renderActus(rows){
     var el = document.getElementById('actu-list');
-    if(actusCache.length === 0){
+    if(!rows || rows.length === 0){
       el.innerHTML = '<p class="empty-hint">Aucune actu publiée pour le moment.</p>';
       return;
     }
-    el.innerHTML = actusCache.map(function(a){
+    el.innerHTML = rows.map(function(a){
       return '<div class="row">' +
-        '<div class="meta"><strong>' + esc(a.title || '') + '</strong><span><span class="feed-tag">' + esc(a.tag || '') + '</span> · ' + esc(fmtDate(a.date)) + '</span></div>' +
+        '<div class="meta"><strong>' + esc(a.title || '') + '</strong><span><span class="feed-tag">' + esc(a.tag || '') + '</span> · ' + esc(fmtDate(a.created_at)) + '</span></div>' +
         '<button type="button" class="btn btn-danger del" data-kind="actu" data-id="' + esc(a.id) + '">Supprimer</button>' +
         '</div>';
     }).join('');
+  }
+
+  function loadCreations(){
+    sb.from('creations').select('*').order('created_at', {ascending:false}).limit(24).then(function(res){
+      if(!res.error) renderCreations(res.data);
+    });
+  }
+  function loadActus(){
+    sb.from('actus').select('*').order('created_at', {ascending:false}).limit(20).then(function(res){
+      if(!res.error) renderActus(res.data);
+    });
   }
 
   var armed = {};
@@ -282,8 +284,10 @@
     if(armed[key]){
       clearTimeout(armed[key]);
       delete armed[key];
-      var col = kind === 'creation' ? 'creations' : 'actus';
-      db.collection(col).doc(id).delete().catch(function(){});
+      var table = kind === 'creation' ? 'creations' : 'actus';
+      sb.from(table).delete().eq('id', id).then(function(res){
+        if(!res.error){ kind === 'creation' ? loadCreations() : loadActus(); }
+      });
     } else {
       btn.textContent = 'Confirmer ?';
       armed[key] = setTimeout(function(){
@@ -305,18 +309,19 @@
     setMsg('cr-msg', 'Envoi en cours...', true);
 
     var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    var path = 'creations/' + Date.now() + '-' + slugify(cat) + '.' + ext;
-    storage.ref(path).put(file).then(function(snap){
-      return snap.ref.getDownloadURL();
-    }).then(function(url){
-      return db.collection('creations').add({
-        image: url, category: cat, note: note, date: new Date().toISOString()
-      });
-    }).then(function(){
+    var path = Date.now() + '-' + slugify(cat) + '.' + ext;
+
+    sb.storage.from('creations').upload(path, file).then(function(res){
+      if(res.error) throw res.error;
+      var url = sb.storage.from('creations').getPublicUrl(path).data.publicUrl;
+      return sb.from('creations').insert({ image_url: url, category: cat, note: note });
+    }).then(function(res){
+      if(res && res.error) throw res.error;
       setMsg('cr-msg', 'Création publiée.', true);
       document.getElementById('cr-form').reset();
+      loadCreations();
     }).catch(function(err){
-      setMsg('cr-msg', "Échec de l'envoi (" + (err && err.code || 'erreur') + ").", false);
+      setMsg('cr-msg', "Échec de l'envoi (" + (err && err.message || 'erreur') + ").", false);
     }).finally(function(){
       submitBtn.disabled = false;
     });
@@ -331,54 +336,39 @@
     var submitBtn = document.getElementById('actu-submit');
     submitBtn.disabled = true;
     setMsg('actu-msg', 'Publication en cours...', true);
-    db.collection('actus').add({
-      tag: tag, title: title, body: body, date: new Date().toISOString()
-    }).then(function(){
+    sb.from('actus').insert({ tag: tag, title: title, body: body }).then(function(res){
+      if(res.error) throw res.error;
       setMsg('actu-msg', 'Actu publiée.', true);
       document.getElementById('actu-form').reset();
+      loadActus();
     }).catch(function(err){
-      setMsg('actu-msg', "Échec de la publication (" + (err && err.code || 'erreur') + ").", false);
+      setMsg('actu-msg', "Échec de la publication (" + (err && err.message || 'erreur') + ").", false);
     }).finally(function(){
       submitBtn.disabled = false;
     });
   });
 
-  var unsubscribers = [];
-  function subscribe(){
-    unsubscribers.push(
-      db.collection('creations').orderBy('date','desc').limit(24).onSnapshot(function(snap){
-        creationsCache = snap.docs.map(function(d){
-          var data = d.data() || {};
-          return { id: d.id, image: data.image, category: data.category, note: data.note, date: data.date };
-        });
-        renderCreations();
-      })
-    );
-    unsubscribers.push(
-      db.collection('actus').orderBy('date','desc').limit(20).onSnapshot(function(snap){
-        actusCache = snap.docs.map(function(d){
-          var data = d.data() || {};
-          return { id: d.id, tag: data.tag, title: data.title, body: data.body, date: data.date };
-        });
-        renderActus();
-      })
-    );
+  function showDash(){
+    document.getElementById('gate').hidden = true;
+    document.getElementById('dash').hidden = false;
+    document.getElementById('logout-btn').hidden = false;
+    loadCreations();
+    loadActus();
+  }
+  function showGate(){
+    document.getElementById('gate').hidden = false;
+    document.getElementById('dash').hidden = true;
+    document.getElementById('logout-btn').hidden = true;
   }
 
-  auth.onAuthStateChanged(function(user){
+  sb.auth.onAuthStateChange(function(event, session){
     document.getElementById('loading').hidden = true;
-    unsubscribers.forEach(function(u){ u(); });
-    unsubscribers = [];
-    if(user){
-      document.getElementById('gate').hidden = true;
-      document.getElementById('dash').hidden = false;
-      document.getElementById('logout-btn').hidden = false;
-      subscribe();
-    } else {
-      document.getElementById('gate').hidden = false;
-      document.getElementById('dash').hidden = true;
-      document.getElementById('logout-btn').hidden = true;
-    }
+    if(session && session.user){ showDash(); } else { showGate(); }
+  });
+
+  sb.auth.getSession().then(function(res){
+    document.getElementById('loading').hidden = true;
+    if(res.data.session){ showDash(); } else { showGate(); }
   });
 })();
 </script>
