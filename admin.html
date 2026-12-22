@@ -128,6 +128,17 @@
 <div id="dash" hidden>
   <main class="wrap">
     <div class="card" style="margin-bottom:16px">
+      <h2>Score de fin de match</h2>
+      <p class="sub">Indique le score puis Enregistrer. La saisie s’ouvre au coup d’envoi.</p>
+      <p class="msg" id="rs-msg"></p>
+      <div class="list" id="rs-list"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Pronostics</h2>
+      <p class="sub">Le vote s’ouvre sur l’accueil pour le prochain match. Pour en ouvrir un, ajoute le match dans « Ajouter un match ».</p>
+      <div class="list" id="pr-list"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
       <h2>Envoyer une notification</h2>
       <p class="sub">Elle apparaît sur le site, dans la cloche. Épinglée, elle reste aussi affichée en haut.</p>
       <form id="nf-form">
@@ -374,7 +385,7 @@
     }).join('');
   }
   function loadMatches(){
-    sb.from('matches').select('*').order('match_date', {ascending:true}).limit(20).then(function(res){
+    sb.from('matches').select('*').gte('match_date', new Date().toISOString()).order('match_date', {ascending:true}).limit(20).then(function(res){
       if(!res.error) renderMatches(res.data);
     });
   }
@@ -400,6 +411,8 @@
       document.getElementById('mt-form').reset();
       document.getElementById('mt-comp').value = 'Ligue 2 BKT';
       loadMatches();
+      loadResults();
+      loadPronos();
     }).catch(function(err){
       setMsg('mt-msg', "Échec de l'ajout (" + (err && err.message || 'erreur') + ").", false);
     }).finally(function(){
@@ -479,6 +492,49 @@
     });
   });
 
+  // ---------- Pronostics ----------
+  function loadPronos(){
+    var el = document.getElementById('pr-list');
+    function show(t){ el.textContent = t; }
+    sb.from('matches').select('*').gte('match_date', new Date().toISOString()).order('match_date', {ascending:true}).limit(1).then(function(res){
+      if(res.error) return show('Erreur : ' + res.error.message);
+      var m = res.data[0];
+      if(!m) return show('Aucun match à venir : le vote est fermé.');
+      Promise.all(['v','n','d'].map(function(c){
+        return sb.from('pronos').select('*', {count:'exact', head:true}).eq('match_id', String(m.id)).eq('choice', c);
+      })).then(function(r){
+        if(r.some(function(x){ return x.error; })) return show('Votes indisponibles : lance supabase-maj.sql dans Supabase.');
+        show(m.opponent + ' : Victoire ' + r[0].count + ', Nul ' + r[1].count + ', Défaite ' + r[2].count);
+      });
+    });
+  }
+
+  // ---------- Résultats ----------
+  function loadResults(){
+    sb.from('matches').select('*').order('match_date', {ascending:false}).limit(20).then(function(res){
+      if(res.error){ setMsg('rs-msg', 'Erreur : ' + res.error.message, false); return; }
+      document.getElementById('rs-list').innerHTML = res.data.map(function(m){
+        var later = new Date(m.match_date) > new Date();
+        function input(cls, label, v){
+          return '<label>' + label + ' <input type="number" min="0" class="' + cls + '"' + (later ? ' disabled' : '') + ' style="width:64px" value="' + (v == null ? '' : esc(v)) + '"></label>';
+        }
+        return '<div class="row" style="flex-wrap:wrap"><div class="meta"><strong>' + esc(m.opponent) + '</strong><span>' + esc(fmtDate(m.match_date)) + '</span></div>' +
+          input('sa', 'ASSE', m.score_asse) + input('so', 'Adv.', m.score_opp) +
+          '<button type="button" class="btn btn-gold save-score"' + (later ? ' disabled' : '') + ' data-id="' + esc(m.id) + '">Enregistrer</button></div>';
+      }).join('') || '<p class="empty-hint">Ajoute d’abord un match.</p>';
+    });
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.save-score');
+    if(!b) return;
+    var row = b.parentNode, x = row.querySelector('.sa').value, y = row.querySelector('.so').value;
+    if(x === '' || y === ''){ setMsg('rs-msg', 'Remplis les deux scores.', false); return; }
+    sb.from('matches').update({score_asse:Number(x), score_opp:Number(y)}).eq('id', b.getAttribute('data-id')).select().then(function(res){
+      var ok = !res.error && res.data.length > 0;
+      setMsg('rs-msg', ok ? 'Score enregistré.' : 'Échec de l\'enregistrement.', ok);
+    });
+  });
+
   var armed = {};
   document.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('.del');
@@ -494,7 +550,7 @@
         if(!res.error){
           if(kind === 'notif') loadNotifs();
           else if(kind === 'creation') loadCreations();
-          else if(kind === 'match') loadMatches();
+          else if(kind === 'match'){ loadMatches(); loadResults(); loadPronos(); }
           else loadActus();
         }
       });
@@ -567,6 +623,8 @@
     loadMatches();
     loadStanding();
     loadNotifs();
+    loadResults();
+    loadPronos();
   }
   function showGate(){
     document.getElementById('gate').hidden = false;

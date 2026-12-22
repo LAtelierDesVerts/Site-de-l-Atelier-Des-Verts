@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L'Atelier Des Verts</title>
+<meta name="description" content="Affiches, visuels et actu de l’AS Saint-Étienne par L’Atelier Des Verts.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="L’Atelier Des Verts">
+<meta property="og:description" content="Affiches, visuels et actu de l’AS Saint-Étienne. Allez les Verts !">
+<meta property="og:image" content="ADRESSE_DU_SITE/logo.png">
 <meta name="description" content="L'Atelier Des Verts — page de supporter passionné de l'AS Saint-Étienne : créations graphiques, affiches de match et actu des Verts.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
@@ -393,10 +398,23 @@
   #notif-pinned{background:var(--gold-500); color:#07351f; padding:4px 16px; font-weight:600}
   #notif-pinned .notif{border:0; padding:6px 0}
   #notif-pinned small{display:none}
-  .brand{margin-left:28px}
+  .brand{margin-left:10px}
+  header.site .brand img{height:44px}
   .hero .wrap{padding-block:16px 28px; gap:20px}
   .hero .eyebrow{margin-bottom:10px}
   @media (max-width:760px){ .hero .wrap{padding-block:10px 24px; gap:10px} .hero .hero-crest{width:150px} }
+  /* Pronostic, résultats, affiche en grand */
+  .extra{padding-block:12px}
+  .box{max-width:720px; margin:0 auto; background:#0a3a24; color:#fff; border-radius:8px; border-top:4px solid var(--gold-500); padding:16px; text-align:center}
+  .box h3{color:#fff}
+  .poll-btns{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-block:10px}
+  .poll-btns button,#lb a,#lb button{border:1px solid var(--gold-500); background:none; color:#fff; border-radius:8px; padding:10px; font:600 14px sans-serif; cursor:pointer; text-decoration:none}
+  .poll-btns button:disabled{opacity:.6; cursor:default}
+  .res{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); text-align:left}
+  #gal-grid .gal-tile img{cursor:zoom-in}
+  #lb{margin:auto; border:0; background:#03190f; padding:12px; max-width:95vw; max-height:95vh; border-radius:8px; text-align:center}
+  #lb::backdrop{background:rgba(0,0,0,.85)}
+  #lb img{max-width:100%; max-height:75vh; margin:0 auto 12px}
 </style>
 </head>
 <body>
@@ -465,6 +483,13 @@
   </div>
 </section>
 
+<section class="extra" data-page="accueil"><div class="wrap"><div class="box" id="poll" hidden>
+  <h3>Ton pronostic</h3><p id="poll-match"></p>
+  <div class="poll-btns">
+    <button type="button" data-v="v">Victoire</button><button type="button" data-v="n">Nul</button><button type="button" data-v="d">Défaite</button>
+  </div><p id="poll-msg"></p>
+</div></div></section>
+
 <section id="calendrier" class="calendrier" data-page="calendrier" hidden>
   <div class="wrap">
     <div class="section-head">
@@ -497,6 +522,11 @@
     </div>
   </div>
 </section>
+
+<section class="extra" data-page="calendrier" hidden><div class="wrap"><div class="box" id="results">
+  <h3>Derniers résultats</h3><div id="results-list">Aucun résultat pour le moment.</div>
+</div></div></section>
+
 
 <section class="about" data-page="apropos" hidden>
   <div class="wrap">
@@ -903,6 +933,86 @@
   load();
   sb.channel('public:notifications').on('postgres_changes', {event:'*', schema:'public', table:'notifications'}, load).subscribe();
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
+})();
+</script>
+<dialog id="lb"><img alt=""><a download>Télécharger</a> <button type="button">Fermer</button></dialog>
+<script>
+(function(){
+  var lb = document.getElementById('lb');
+  document.getElementById('gal-grid').addEventListener('click', function(e){
+    var tile = e.target.closest('.gal-tile.has-img');
+    if(!tile) return;
+    var url = tile.querySelector('img').src;
+    lb.querySelector('img').src = url;
+    lb.querySelector('a').href = url + (url.indexOf('?') < 0 ? '?' : '&') + 'download';
+    lb.showModal();
+  });
+  lb.querySelector('button').addEventListener('click', function(){ lb.close(); });
+
+  if(typeof SUPABASE_URL === 'undefined' || SUPABASE_URL.indexOf('COLLE_ICI') !== -1 || !window.supabase) return;
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  function title(m){ return m.venue === 'Extérieur' ? m.opponent + ' — ASSE' : 'ASSE — ' + m.opponent; }
+
+  // Résultats
+  function loadResults(){
+  sb.from('matches').select('*').lt('match_date', new Date().toISOString()).not('score_asse', 'is', null)
+    .order('match_date', {ascending:false}).limit(5).then(function(res){
+      if(res.error || !res.data.length) return;
+      document.getElementById('results-list').textContent = '';
+      res.data.forEach(function(m){
+        var d = document.createElement('div'); d.className = 'res';
+        var a = document.createElement('span'); a.textContent = title(m);
+        var b = document.createElement('strong');
+        b.textContent = m.venue === 'Extérieur' ? m.score_opp + ' - ' + m.score_asse : m.score_asse + ' - ' + m.score_opp;
+        d.append(a, b);
+        document.getElementById('results-list').appendChild(d);
+      });
+    });
+  }
+
+  // Pronostic sur le prochain match
+  var box = document.getElementById('poll'), msg = document.getElementById('poll-msg');
+  var buttons = box.querySelectorAll('button'), match, key;
+  function lock(on){ buttons.forEach(function(b){ b.disabled = on; }); }
+  function stored(){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
+  function totals(){
+    Promise.all(['v','n','d'].map(function(c){
+      return sb.from('pronos').select('*', {count:'exact', head:true}).eq('match_id', String(match.id)).eq('choice', c);
+    })).then(function(r){
+      if(r.some(function(x){ return x.error; })) return;
+      var t = r[0].count + r[1].count + r[2].count;
+      if(!t) return;
+      var p = r.map(function(x){ return Math.round(x.count * 100 / t); });
+      msg.textContent = 'Victoire ' + p[0] + ' % · Nul ' + p[1] + ' % · Défaite ' + p[2] + ' % (' + t + (t > 1 ? ' votes)' : ' vote)');
+    });
+  }
+  function loadPoll(){
+  sb.from('matches').select('*').gte('match_date', new Date().toISOString()).order('match_date', {ascending:true}).limit(1).then(function(res){
+    if(res.error) return;
+    if(!res.data.length){ box.hidden = true; return; }
+    match = res.data[0]; key = 'prono-' + match.id;
+    document.getElementById('poll-match').textContent = title(match);
+    box.hidden = false;
+    msg.textContent = '';
+    lock(!!stored());
+    if(stored()) totals();
+  });
+  }
+  function refresh(){ loadResults(); loadPoll(); }
+  refresh();
+  sb.channel('public:matches-extra').on('postgres_changes', {event:'*', schema:'public', table:'matches'}, refresh).subscribe();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(new Date(match.match_date) <= new Date()){ lock(true); msg.textContent = 'Les votes sont fermés.'; return; }
+      lock(true);
+      sb.from('pronos').insert({match_id:String(match.id), choice:b.dataset.v}).then(function(res){
+        if(res.error){ lock(false); msg.textContent = 'Vote impossible pour le moment.'; return; }
+        try{ localStorage.setItem(key, b.dataset.v); }catch(e){}
+        totals();
+      });
+    });
+  });
 })();
 </script>
 </body>
