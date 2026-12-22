@@ -1,6 +1,6 @@
 {
-  "name": "L'Atelier Des Verts",
-  "short_name": "Atelier Verts",
+  "name": "L’Atelier Des Verts",
+  "short_name": "L’Atelier Des Verts",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
