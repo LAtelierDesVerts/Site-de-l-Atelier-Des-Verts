@@ -336,7 +336,8 @@
   /* ===== Couleurs du blason ADV : vert, or, blanc pour le texte ===== */
   :root:root:root{--green-900:#07351f; --green-700:#0f7543; --green-600:#159a59; --gold-500:#ccb786; --gold-300:#e2d2a8;
     --bg:#052416; --surface:#0a3a24; --ink:#fff; --ink-soft:#c3ddcf; --line:#17603d; color-scheme:dark}
-  header.site,nav.primary{background:#07351f}
+  header.site,nav.primary{background:#0f6e3f}
+  header.site .crest-sub{color:#e2d2a8}
   header.site{border-top:4px solid var(--gold-500); border-bottom:2px solid var(--green-600)}
   .brand img{height:52px}
   @media (min-width:761px){ nav.primary{background:transparent} }
@@ -440,6 +441,10 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
 #a2hs{max-width:min(360px,90vw);border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface);color:var(--ink);font:1rem/1.5 Barlow,sans-serif}
 #a2hs::backdrop{background:rgba(0,0,0,.6)}
 #a2hs button{min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:#0f7543;color:#fff;font:600 1rem Barlow,sans-serif}
+  /* Bande fixe et centrée */
+  .chant-strip .chant-track{animation:none; justify-content:center; white-space:normal; padding:10px 16px}
+  .chant-strip .chant{flex-wrap:wrap; justify-content:center; gap:6px 24px; text-align:center}
+  .chant-strip .chant[aria-hidden], .chant-strip .chant span:nth-child(n+4){display:none}
 </style>
 </head>
 <body>
@@ -472,7 +477,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     <div class="hero-copy">
       <span class="eyebrow">Supporter passionné · AS Saint-Étienne</span>
       <h1>Bienvenue dans<br><em>L'Atelier Des Verts.</em></h1>
-      <p class="lede">Ici, c'est la passion stéphanoise qui s'exprime : des affiches et des visuels que je crée moi-même pour chaque match, et toute l'actu des Verts. Allez les Verts !</p>
+      <p class="lede">Salut les Verts ! Ici on vibre, on chambre un peu, on y croit toujours. Je vous prépare des affiches pour les matchs et je partage les nouvelles du club. Installez-vous, ça fait plaisir de vous voir !</p>
       <div class="cta-row">
         <a class="btn btn-gold" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Suivre sur Facebook</a>
         <a class="btn btn-ghost" href="#creations">Voir les visuels</a>
@@ -570,18 +575,18 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     <div>
       <div class="section-head">
         <span class="eyebrow">Qui je suis</span>
-        <h2>Un supporter passionné de l’AS Saint-Étienne</h2>
+        <h2>Bienvenue chez un amoureux des Verts&nbsp;!</h2>
       </div>
       <div class="pitch-lines">
-        <p><strong>Un amour du club, depuis toujours.</strong> L'ASSE, c'est plus qu'une équipe : c'est une famille, une couleur, un chant qu'on porte en soi.</p>
-        <p><strong>Des visuels 100 % maison.</strong> Chaque affiche de match et chaque visuel est pensé, dessiné et monté par mes soins, aux couleurs des Verts.</p>
-        <p><strong>Une actu vivante, jour après jour.</strong> Infos importantes, petites infos, rumeurs de transfert, onze de départ : je relaie tout ce qui fait vibrer la famille verte.</p>
+        <p><strong>Ici, on a le cœur vert&nbsp;!</strong> Les grandes joies, les frissons, les soirs où on y croit jusqu’au bout… j’avais envie de partager tout ça avec vous.</p>
+        <p><strong>Un peu de couleur avant les matchs.</strong> J’adore préparer mes affiches et mes visuels, et j’espère qu’ils vous donneront le sourire autant qu’à moi.</p>
+        <p><strong>Et les nouvelles du club&nbsp;!</strong> Une bonne info, une rumeur qui fait rêver, la compo du jour… on en profite tous ensemble.</p>
       </div>
       <p class="signoff">Allez les Verts</p>
     </div>
     <div class="about-card">
       <h3>L'Atelier Des Verts, en bref</h3>
-      <p>Une page tenue par un seul supporter, sans moyens d'un club pro mais avec toute la passion d'un vrai stéphanois. pour et avec la famille verte.</p>
+      <p>Derrière cette page, il y a juste un supporter qui se fait plaisir. Installez-vous, faites comme chez vous, et venez faire un petit coucou sur Facebook&nbsp;!</p>
     </div>
   </div>
 </section>
@@ -610,7 +615,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     <div class="section-head">
       <span class="eyebrow">Actu des Verts</span>
       <h2>Tout ce qui fait vibrer la famille verte</h2>
-      <p>Mes dernières publications, puis les trois rendez-vous que je publie au quotidien.</p>
+      <p>Mes dernières publications.</p>
     </div>
     <div class="posts-head">
       <h3>Dernières publications</h3>
@@ -618,23 +623,6 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     </div>
     <div class="post-list" id="post-list">
       <p class="empty-hint" id="post-empty">Les prochaines publications apparaîtront ici.</p>
-    </div>
-    <div class="feed-grid">
-      <div class="feed-card">
-        <span class="feed-tag">Les indispensables</span>
-        <h3>Infos importantes & petites infos</h3>
-        <p>Tout ce qui touche au club, des annonces majeures aux infos du quotidien, partagé dès que possible.</p>
-      </div>
-      <div class="feed-card">
-        <span class="feed-tag">Mercato</span>
-        <h3>Rumeurs de transfert</h3>
-        <p>Les pistes et mouvements qui agitent le mercato stéphanois, suivis et relayés avec prudence.</p>
-      </div>
-      <div class="feed-card">
-        <span class="feed-tag">Jour de match</span>
-        <h3>Le 11 de départ</h3>
-        <p>La composition des Verts annoncée à chaque match, en visuel, pour la vivre ensemble avant le coup d'envoi.</p>
-      </div>
     </div>
     <div class="feed-cta">
       <a class="btn btn-gold" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Voir l'actu en direct sur Facebook</a>
