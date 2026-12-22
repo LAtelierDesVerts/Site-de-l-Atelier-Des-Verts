@@ -200,6 +200,7 @@
               <label for="actu-body">Texte</label>
               <textarea id="actu-body" placeholder="Le détail de l'info..." required></textarea>
             </div>
+            <div class="field"><label for="actu-file">Photo (facultatif)</label><input type="file" id="actu-file" accept="image/*"></div>
             <button class="btn btn-gold" type="submit" id="actu-submit">Publier l'actu</button>
             <p class="msg" id="actu-msg"></p>
           </form>
@@ -602,7 +603,18 @@
     var submitBtn = document.getElementById('actu-submit');
     submitBtn.disabled = true;
     setMsg('actu-msg', 'Publication en cours...', true);
-    sb.from('actus').insert({ tag: tag, title: title, body: body }).then(function(res){
+    var file = document.getElementById('actu-file').files[0];
+    var post = { tag: tag, title: title, body: body };
+    var ready = Promise.resolve();
+    if(file){
+      var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      var path = 'actus/' + Date.now() + '-' + slugify(title) + '.' + ext;
+      ready = sb.storage.from('creations').upload(path, file).then(function(up){
+        if(up.error) throw up.error;
+        post.image_url = sb.storage.from('creations').getPublicUrl(path).data.publicUrl;
+      });
+    }
+    ready.then(function(){ return sb.from('actus').insert(post); }).then(function(res){
       if(res.error) throw res.error;
       setMsg('actu-msg', 'Actu publiée.', true);
       document.getElementById('actu-form').reset();
