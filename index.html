@@ -97,36 +97,51 @@
   .btn-outline{border-color:var(--green-600); color:var(--green-700); background:transparent}
   .btn-outline:hover{background:var(--green-600); color:#fff}
 
-  .calendrier{background:var(--surface); border-bottom:1px solid var(--line)}
-  .cal-grid{display:grid; grid-template-columns:1.3fr .7fr; gap:22px; align-items:stretch}
+  .calendrier{border-bottom:1px solid var(--line)}
+  .cal-grid{display:grid; grid-template-columns:.85fr 1.15fr; gap:22px; align-items:stretch}
   @media (max-width:860px){ .cal-grid{grid-template-columns:1fr} }
   .cal-card{
-    border:1px solid var(--line); border-radius:12px; padding:26px 24px; background:var(--bg);
+    border-radius:12px; padding:26px 24px;
     display:flex; flex-direction:column; gap:16px;
   }
-  .cal-label{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:11px; letter-spacing:.1em;
-    color:var(--green-600)}
-  .countdown-card h3{font-size:1.3rem}
-  .cd-meta{color:var(--ink-soft); font-size:.9rem; margin-top:4px}
-  .cd-timer{display:flex; gap:14px; margin-top:18px; flex-wrap:wrap}
-  .cd-unit{background:var(--green-900); color:#fff; border-radius:8px; padding:12px 16px; min-width:64px; text-align:center}
-  .cd-num{display:block; font-family:'Oswald',sans-serif; font-size:1.6rem; font-weight:700; color:var(--gold-300); line-height:1}
-  .cd-u{display:block; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#dcebe1; margin-top:2px}
-  .upcoming-list{display:flex; flex-direction:column; gap:10px; margin-top:4px}
-  .upcoming-item{display:flex; align-items:center; gap:10px; border-top:1px solid var(--line); padding-top:10px; font-size:.88rem}
-  .upcoming-item .uo{font-weight:600; flex:1; min-width:0}
-  .upcoming-item .ud{color:var(--ink-soft); font-family:'Oswald',sans-serif; letter-spacing:.03em; font-size:.8rem; flex:none}
-  .standing-card{align-items:stretch}
-  .standing-rank{display:flex; align-items:center; gap:14px}
-  .rank-num{font-family:'Oswald',sans-serif; font-weight:700; font-size:2.2rem; color:var(--green-700);
-    background:var(--surface); border:2px solid var(--gold-500); border-radius:10px; width:60px; height:60px;
-    display:flex; align-items:center; justify-content:center; flex:none}
+  .cal-label{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:11px; letter-spacing:.1em}
+
+  /* Carte classement : claire, bordée d'un liseré doré */
+  .standing-card{
+    order:1; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--gold-500);
+    box-shadow:var(--shadow);
+  }
+  .standing-card .cal-label{color:var(--green-600)}
+  .standing-rank{display:flex; align-items:center; gap:16px}
+  .rank-num{font-family:'Oswald',sans-serif; font-weight:700; font-size:2.6rem; color:#fff;
+    background:linear-gradient(150deg,var(--green-700),var(--green-900)); border-radius:50%; width:72px; height:72px;
+    display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 0 0 3px var(--gold-500)}
   .standing-rank strong{display:block; font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:.95rem; letter-spacing:.02em}
   .rank-sub{display:block; color:var(--ink-soft); font-size:.78rem; margin-top:2px}
   .standing-stats{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
-  .standing-stats div{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center}
+  .standing-stats div{background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center}
   .standing-stats span{display:block; font-family:'Oswald',sans-serif; font-weight:700; font-size:1.1rem; color:var(--ink)}
   .standing-stats label{display:block; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:2px}
+
+  /* Carte compte à rebours : bandeau vert, mise en avant comme le hero */
+  .countdown-card{
+    order:2; color:#fff; background:linear-gradient(150deg,var(--green-900),var(--green-600));
+    box-shadow:var(--shadow);
+  }
+  .countdown-card .cal-label{color:var(--gold-300)}
+  .countdown-card h3{font-size:1.4rem; color:#fff}
+  .cd-meta{color:#dcebe1; font-size:.9rem; margin-top:4px}
+  .cd-timer{display:flex; gap:14px; margin-top:18px; flex-wrap:wrap}
+  .cd-unit{background:rgba(0,0,0,.22); border:1px solid rgba(230,217,189,.35); border-radius:8px; padding:12px 16px; min-width:64px; text-align:center}
+  .cd-num{display:block; font-family:'Oswald',sans-serif; font-size:1.7rem; font-weight:700; color:var(--gold-300); line-height:1}
+  .cd-u{display:block; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#dcebe1; margin-top:2px}
+  .upcoming-list{display:flex; flex-direction:column; gap:10px; margin-top:4px}
+  .upcoming-item{display:flex; align-items:center; gap:10px; border-top:1px solid rgba(255,255,255,.18); padding-top:10px; font-size:.88rem}
+  .upcoming-item .uo{font-weight:600; flex:1; min-width:0}
+  .upcoming-item .ud{color:#dcebe1; font-family:'Oswald',sans-serif; letter-spacing:.03em; font-size:.8rem; flex:none}
+  .countdown-card .empty-hint{background:rgba(0,0,0,.18); border:1px dashed rgba(230,217,189,.4); color:#dcebe1}
+  .countdown-card .btn-outline{border-color:var(--gold-500); color:var(--gold-300)}
+  .countdown-card .btn-outline:hover{background:var(--gold-500); color:var(--green-900)}
 
   .about .wrap{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:start}
   @media (max-width:800px){ .about .wrap{grid-template-columns:1fr} }
@@ -570,7 +585,7 @@
     }
     emptyEl.hidden = true;
     bodyEl.hidden = false;
-    document.getElementById('st-rank').textContent = row.rank != null ? row.rank + 'e' : '–';
+    document.getElementById('st-rank').textContent = row.rank != null ? row.rank + ' e' : '–';
     document.getElementById('st-points').textContent = row.points != null ? row.points : '–';
     document.getElementById('st-played').textContent = row.played != null ? row.played : '–';
     document.getElementById('st-won').textContent = row.won != null ? row.won : '–';
