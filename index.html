@@ -430,6 +430,17 @@
   #home-posts h4{color:var(--ink)}
   .post-item img{display:block; width:100%; max-height:420px; object-fit:contain; margin-top:10px; border-radius:8px; cursor:zoom-in}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="apple-mobile-web-app-title" content="Atelier Verts">
+<meta name="theme-color" content="#0f7543">
+<style>
+button#a2hs-btn{cursor:pointer;font-family:inherit}
+#a2hs-btn[hidden]{display:none}
+#a2hs{max-width:min(360px,90vw);border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface);color:var(--ink);font:1rem/1.5 Barlow,sans-serif}
+#a2hs::backdrop{background:rgba(0,0,0,.6)}
+#a2hs button{min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:#0f7543;color:#fff;font:600 1rem Barlow,sans-serif}
+</style>
 </head>
 <body>
 
@@ -465,6 +476,7 @@
       <div class="cta-row">
         <a class="btn btn-gold" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Suivre sur Facebook</a>
         <a class="btn btn-ghost" href="#creations">Voir les visuels</a>
+        <button type="button" id="a2hs-btn" class="btn btn-ghost">📲 Ajouter à l’écran d’accueil</button>
       </div>
     </div>
     <img class="hero-crest" src="logo.png" alt="">
@@ -1057,6 +1069,29 @@
         totals();
       });
     });
+  });
+})();
+</script>
+<dialog id="a2hs" aria-labelledby="a2hs-t">
+<h2 id="a2hs-t">Ajouter à l’écran d’accueil</h2>
+<p id="a2hs-txt"></p>
+<form method="dialog"><button>Fermer</button></form>
+</dialog>
+<script>
+(function(){
+  var btn=document.getElementById('a2hs-btn'), evt=null;
+  if(!btn) return;
+  if(matchMedia('(display-mode: standalone)').matches || navigator.standalone){ btn.hidden=true; return; }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); evt=e; });
+  window.addEventListener('appinstalled',function(){ btn.hidden=true; });
+  btn.addEventListener('click',function(){
+    if(evt){ evt.prompt(); evt=null; return; }
+    var ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1), t;
+    if(ios) t='Touchez le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil », puis « Ajouter ».';
+    else if(/Android/.test(ua)) t='Ouvrez le menu ⋮ du navigateur, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».';
+    else t='Sur téléphone, ouvrez ce site dans Safari ou Chrome. Sur ordinateur, cherchez l’icône d’installation dans la barre d’adresse.';
+    document.getElementById('a2hs-txt').textContent=t;
+    document.getElementById('a2hs').showModal();
   });
 })();
 </script>
