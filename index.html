@@ -445,7 +445,26 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
   .chant-strip .chant-track{animation:none; justify-content:center; white-space:normal; padding:10px 16px}
   .chant-strip .chant{flex-wrap:wrap; justify-content:center; gap:6px 24px; text-align:center}
   .chant-strip .chant[aria-hidden], .chant-strip .chant span:nth-child(n+4){display:none}
+  #gear{flex:none; background:none; border:0; font-size:22px; cursor:pointer; padding:6px; margin-left:-8px}
+  #settings{width:min(340px,90vw); border:1px solid var(--line); border-radius:16px; padding:20px; background:var(--surface); color:var(--ink); font:1rem/1.4 Barlow,sans-serif}
+  #settings::backdrop{background:rgba(0,0,0,.6)}
+  #settings button{display:block; width:100%; min-height:46px; margin-top:10px; border:1px solid var(--line); border-radius:10px; background:transparent; color:inherit; font:600 1rem Barlow,sans-serif; cursor:pointer}
+  #settings button[hidden]{display:none}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "dd8a1274-6301-42c2-bc5b-04a60f0fb315",
+      safari_web_id: "web.onesignal.auto.2fe112ef-4554-4496-8fef-42f5ec2b9118",
+      serviceWorkerPath: "Site-de-l-Atelier-Des-Verts/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/Site-de-l-Atelier-Des-Verts/" }
+    });
+    window.advPush = OneSignal;
+    document.dispatchEvent(new Event('adv-push'));
+  });
+</script>
 </head>
 <body>
 
@@ -459,6 +478,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
       </div>
     </div>
     <button type="button" id="bell" aria-label="Notifications" aria-expanded="false">🔔<span id="bell-count" hidden></span></button>
+    <button type="button" id="gear" aria-label="Paramètres">⚙️</button>
     <nav class="primary">
       <a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Accueil</a>
       <a href="#calendrier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>Classement</a>
@@ -1080,6 +1100,51 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     else t='Sur téléphone, ouvrez ce site dans Safari ou Chrome. Sur ordinateur, cherchez l’icône d’installation dans la barre d’adresse.';
     document.getElementById('a2hs-txt').textContent=t;
     document.getElementById('a2hs').showModal();
+  });
+})();
+</script>
+<dialog id="settings" aria-labelledby="set-t">
+<h2 id="set-t">Paramètres</h2>
+<button type="button" id="set-push">Activer les notifications</button>
+<p id="push-msg" role="status"></p>
+<button type="button" id="set-size"></button>
+<button type="button" id="set-install">Ajouter à l’écran d’accueil</button>
+<button type="button" id="set-share">Partager le site</button>
+<button type="button" id="set-reload">Actualiser</button>
+<form method="dialog"><button>Fermer</button></form>
+</dialog>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)}, d=$('settings'), big=false;
+  try{ big=localStorage.getItem('adv-big')==='1'; }catch(e){}
+  function size(){ document.body.style.zoom=big?'1.12':''; $('set-size').textContent='Grand texte : '+(big?'activé':'désactivé'); }
+  size();
+  $('gear').onclick=function(){ $('set-install').hidden=$('a2hs-btn').hidden; d.showModal(); };
+  $('set-size').onclick=function(){ big=!big; try{ localStorage.setItem('adv-big',big?'1':'0'); }catch(e){} size(); };
+  $('set-install').onclick=function(){ d.close(); $('a2hs-btn').click(); };
+  $('set-share').onclick=function(){
+    var url=location.origin+location.pathname, b=this;
+    if(navigator.share){ navigator.share({title:document.title,url:url}).catch(function(){}); return; }
+    navigator.clipboard.writeText(url).then(function(){ b.textContent='Lien copié'; },function(){ b.textContent=url; });
+  };
+  $('set-reload').onclick=function(){ location.reload(); };
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('set-push'), m=document.getElementById('push-msg');
+  function etat(){ var O=window.advPush; if(O) b.textContent=O.User.PushSubscription.optedIn?'Désactiver les notifications':'Activer les notifications'; }
+  document.addEventListener('adv-push',function(){ etat(); window.advPush.User.PushSubscription.addEventListener('change',etat); });
+  b.addEventListener('click',function(){
+    var O=window.advPush, ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua);
+    if(ios && !navigator.standalone){ m.textContent='Sur iPhone, ajoutez d’abord le site à l’écran d’accueil, puis ouvrez-le depuis l’icône.'; return; }
+    if(!O){ m.textContent='Les notifications ne sont pas encore prêtes. Réessayez dans un instant.'; return; }
+    if(!O.Notifications.isPushSupported()){ m.textContent='Ce navigateur ne permet pas les notifications.'; return; }
+    var sub=O.User.PushSubscription;
+    if(sub.optedIn){ sub.optOut().then(function(){ m.textContent='Notifications désactivées.'; etat(); }); return; }
+    sub.optIn().then(function(){
+      m.textContent=sub.optedIn?'C’est activé, merci !':'Autorisez les notifications dans les réglages de votre navigateur.'; etat();
+    }).catch(function(){ m.textContent='Activation impossible pour le moment.'; });
   });
 })();
 </script>
