@@ -185,6 +185,73 @@
         </div>
       </div>
     </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Ajouter un match</h2>
+          <p class="sub">Le prochain match à venir alimente le compte à rebours de la page d'accueil.</p>
+          <form id="mt-form">
+            <div class="field">
+              <label for="mt-opponent">Adversaire</label>
+              <input type="text" id="mt-opponent" placeholder="Ex. Grenoble Foot 38" required>
+            </div>
+            <div class="field">
+              <label for="mt-date">Date et heure</label>
+              <input type="datetime-local" id="mt-date" required>
+            </div>
+            <div class="field">
+              <label for="mt-venue">Lieu</label>
+              <select id="mt-venue">
+                <option>Domicile</option>
+                <option>Extérieur</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mt-comp">Compétition</label>
+              <input type="text" id="mt-comp" value="Ligue 2 BKT">
+            </div>
+            <button class="btn btn-gold" type="submit" id="mt-submit">Ajouter le match</button>
+            <p class="msg" id="mt-msg"></p>
+          </form>
+          <div class="list" id="mt-list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Mettre à jour le classement</h2>
+          <p class="sub">La position de l'ASSE en Ligue 2 BKT, affichée sur la page d'accueil.</p>
+          <form id="st-form">
+            <div class="field">
+              <label for="st-rank">Place</label>
+              <input type="number" id="st-rank" min="1" max="20" required>
+            </div>
+            <div class="field">
+              <label for="st-points">Points</label>
+              <input type="number" id="st-points" min="0" required>
+            </div>
+            <div class="field">
+              <label for="st-played">Matchs joués</label>
+              <input type="number" id="st-played" min="0" required>
+            </div>
+            <div class="field">
+              <label for="st-won">Victoires</label>
+              <input type="number" id="st-won" min="0" required>
+            </div>
+            <div class="field">
+              <label for="st-draw">Nuls</label>
+              <input type="number" id="st-draw" min="0" required>
+            </div>
+            <div class="field">
+              <label for="st-lost">Défaites</label>
+              <input type="number" id="st-lost" min="0" required>
+            </div>
+            <button class="btn btn-gold" type="submit" id="st-submit">Mettre à jour</button>
+            <p class="msg" id="st-msg"></p>
+          </form>
+        </div>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -274,6 +341,99 @@
     });
   }
 
+  // ---------- Matches ----------
+  function fmtMatchDateAdmin(iso){
+    try{
+      return new Date(iso).toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'}) +
+        ' · ' + new Date(iso).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+    }catch(e){ return ''; }
+  }
+  function renderMatches(rows){
+    var el = document.getElementById('mt-list');
+    if(!rows || rows.length === 0){
+      el.innerHTML = '<p class="empty-hint">Aucun match à venir pour le moment.</p>';
+      return;
+    }
+    el.innerHTML = rows.map(function(m){
+      var label = m.venue === 'Extérieur' ? (esc(m.opponent) + ' — ASSE') : ('ASSE — ' + esc(m.opponent));
+      return '<div class="row">' +
+        '<div class="meta"><strong>' + label + '</strong><span>' + esc(m.venue) + ' · ' + esc(m.competition || '') + ' · ' + esc(fmtMatchDateAdmin(m.match_date)) + '</span></div>' +
+        '<button type="button" class="btn btn-danger del" data-kind="match" data-id="' + esc(m.id) + '">Supprimer</button>' +
+        '</div>';
+    }).join('');
+  }
+  function loadMatches(){
+    sb.from('matches').select('*').order('match_date', {ascending:true}).limit(20).then(function(res){
+      if(!res.error) renderMatches(res.data);
+    });
+  }
+
+  document.getElementById('mt-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var opponent = document.getElementById('mt-opponent').value.trim();
+    var dateVal = document.getElementById('mt-date').value;
+    var venue = document.getElementById('mt-venue').value;
+    var comp = document.getElementById('mt-comp').value.trim() || 'Ligue 2 BKT';
+    if(!opponent || !dateVal){ setMsg('mt-msg', 'Adversaire et date sont requis.', false); return; }
+    var submitBtn = document.getElementById('mt-submit');
+    submitBtn.disabled = true;
+    setMsg('mt-msg', 'Ajout en cours...', true);
+    sb.from('matches').insert({
+      opponent: opponent,
+      match_date: new Date(dateVal).toISOString(),
+      venue: venue,
+      competition: comp
+    }).then(function(res){
+      if(res.error) throw res.error;
+      setMsg('mt-msg', 'Match ajouté.', true);
+      document.getElementById('mt-form').reset();
+      document.getElementById('mt-comp').value = 'Ligue 2 BKT';
+      loadMatches();
+    }).catch(function(err){
+      setMsg('mt-msg', "Échec de l'ajout (" + (err && err.message || 'erreur') + ").", false);
+    }).finally(function(){
+      submitBtn.disabled = false;
+    });
+  });
+
+  // ---------- Standing ----------
+  function loadStanding(){
+    sb.from('standing').select('*').eq('id', 'asse').maybeSingle().then(function(res){
+      if(res.error || !res.data) return;
+      var row = res.data;
+      document.getElementById('st-rank').value = row.rank != null ? row.rank : '';
+      document.getElementById('st-points').value = row.points != null ? row.points : '';
+      document.getElementById('st-played').value = row.played != null ? row.played : '';
+      document.getElementById('st-won').value = row.won != null ? row.won : '';
+      document.getElementById('st-draw').value = row.draw != null ? row.draw : '';
+      document.getElementById('st-lost').value = row.lost != null ? row.lost : '';
+    });
+  }
+
+  document.getElementById('st-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var submitBtn = document.getElementById('st-submit');
+    submitBtn.disabled = true;
+    setMsg('st-msg', 'Mise à jour en cours...', true);
+    sb.from('standing').upsert({
+      id: 'asse',
+      rank: Number(document.getElementById('st-rank').value),
+      points: Number(document.getElementById('st-points').value),
+      played: Number(document.getElementById('st-played').value),
+      won: Number(document.getElementById('st-won').value),
+      draw: Number(document.getElementById('st-draw').value),
+      lost: Number(document.getElementById('st-lost').value),
+      updated_at: new Date().toISOString()
+    }).then(function(res){
+      if(res.error) throw res.error;
+      setMsg('st-msg', 'Classement mis à jour.', true);
+    }).catch(function(err){
+      setMsg('st-msg', "Échec de la mise à jour (" + (err && err.message || 'erreur') + ").", false);
+    }).finally(function(){
+      submitBtn.disabled = false;
+    });
+  });
+
   var armed = {};
   document.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('.del');
@@ -284,9 +444,13 @@
     if(armed[key]){
       clearTimeout(armed[key]);
       delete armed[key];
-      var table = kind === 'creation' ? 'creations' : 'actus';
+      var table = kind === 'creation' ? 'creations' : (kind === 'match' ? 'matches' : 'actus');
       sb.from(table).delete().eq('id', id).then(function(res){
-        if(!res.error){ kind === 'creation' ? loadCreations() : loadActus(); }
+        if(!res.error){
+          if(kind === 'creation') loadCreations();
+          else if(kind === 'match') loadMatches();
+          else loadActus();
+        }
       });
     } else {
       btn.textContent = 'Confirmer ?';
@@ -354,6 +518,8 @@
     document.getElementById('logout-btn').hidden = false;
     loadCreations();
     loadActus();
+    loadMatches();
+    loadStanding();
   }
   function showGate(){
     document.getElementById('gate').hidden = false;
