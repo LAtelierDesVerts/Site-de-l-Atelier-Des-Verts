@@ -94,6 +94,40 @@
   .section-head h2{font-size:clamp(1.6rem,4vw,2.2rem)}
   .section-head p{margin-top:12px; color:var(--ink-soft); font-size:1.02rem}
 
+  .btn-outline{border-color:var(--green-600); color:var(--green-700); background:transparent}
+  .btn-outline:hover{background:var(--green-600); color:#fff}
+
+  .calendrier{background:var(--surface); border-bottom:1px solid var(--line)}
+  .cal-grid{display:grid; grid-template-columns:1.3fr .7fr; gap:22px; align-items:stretch}
+  @media (max-width:860px){ .cal-grid{grid-template-columns:1fr} }
+  .cal-card{
+    border:1px solid var(--line); border-radius:12px; padding:26px 24px; background:var(--bg);
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .cal-label{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:11px; letter-spacing:.1em;
+    color:var(--green-600)}
+  .countdown-card h3{font-size:1.3rem}
+  .cd-meta{color:var(--ink-soft); font-size:.9rem; margin-top:4px}
+  .cd-timer{display:flex; gap:14px; margin-top:18px; flex-wrap:wrap}
+  .cd-unit{background:var(--green-900); color:#fff; border-radius:8px; padding:12px 16px; min-width:64px; text-align:center}
+  .cd-num{display:block; font-family:'Oswald',sans-serif; font-size:1.6rem; font-weight:700; color:var(--gold-300); line-height:1}
+  .cd-u{display:block; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#dcebe1; margin-top:2px}
+  .upcoming-list{display:flex; flex-direction:column; gap:10px; margin-top:4px}
+  .upcoming-item{display:flex; align-items:center; gap:10px; border-top:1px solid var(--line); padding-top:10px; font-size:.88rem}
+  .upcoming-item .uo{font-weight:600; flex:1; min-width:0}
+  .upcoming-item .ud{color:var(--ink-soft); font-family:'Oswald',sans-serif; letter-spacing:.03em; font-size:.8rem; flex:none}
+  .standing-card{align-items:stretch}
+  .standing-rank{display:flex; align-items:center; gap:14px}
+  .rank-num{font-family:'Oswald',sans-serif; font-weight:700; font-size:2.2rem; color:var(--green-700);
+    background:var(--surface); border:2px solid var(--gold-500); border-radius:10px; width:60px; height:60px;
+    display:flex; align-items:center; justify-content:center; flex:none}
+  .standing-rank strong{display:block; font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:.95rem; letter-spacing:.02em}
+  .rank-sub{display:block; color:var(--ink-soft); font-size:.78rem; margin-top:2px}
+  .standing-stats{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+  .standing-stats div{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center}
+  .standing-stats span{display:block; font-family:'Oswald',sans-serif; font-weight:700; font-size:1.1rem; color:var(--ink)}
+  .standing-stats label{display:block; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:2px}
+
   .about .wrap{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:start}
   @media (max-width:800px){ .about .wrap{grid-template-columns:1fr} }
   .about-card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:26px 24px; box-shadow:var(--shadow)}
@@ -196,6 +230,7 @@
     </div>
     <nav class="primary">
       <a href="#accueil">Accueil</a>
+      <a href="#calendrier">Calendrier</a>
       <a href="#creations">Mes créations</a>
       <a href="#actu">Actu des Verts</a>
       <a href="#contact">Contact</a>
@@ -220,6 +255,54 @@
     <div class="chant-track">
       <div class="chant"><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span></div>
       <div class="chant" aria-hidden="true"><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="calendrier" class="calendrier">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Match par match</span>
+      <h2>Le prochain rendez-vous des Verts</h2>
+      <p>Le décompte avant le coup d'envoi, les matchs à venir, et la position de l'ASSE en Ligue 2 BKT.</p>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-card countdown-card" id="countdown-card">
+        <span class="cal-label">Prochain match</span>
+        <div class="empty-hint" id="countdown-empty">Le prochain match sera annoncé ici dès qu'il est programmé.</div>
+        <div id="countdown-body" hidden>
+          <h3 id="cd-opponent">ASSE — Adversaire</h3>
+          <p class="cd-meta" id="cd-meta">Domicile · Ligue 2 BKT · 00/00</p>
+          <div class="cd-timer" id="cd-timer">
+            <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-u">jours</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-u">h</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-u">min</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-u">s</span></div>
+          </div>
+        </div>
+        <div class="upcoming-list" id="upcoming-list"></div>
+      </div>
+      <div class="cal-card standing-card">
+        <span class="cal-label">Ligue 2 BKT</span>
+        <div class="empty-hint" id="standing-empty">La position de l'ASSE sera affichée ici dès qu'elle est renseignée.</div>
+        <div id="standing-body" hidden>
+          <div class="standing-rank">
+            <span class="rank-num" id="st-rank">–</span>
+            <div>
+              <strong>AS Saint-Étienne</strong>
+              <span class="rank-sub" id="st-updated"></span>
+            </div>
+          </div>
+          <div class="standing-stats">
+            <div><span id="st-points">–</span><label>Pts</label></div>
+            <div><span id="st-played">–</span><label>Joués</label></div>
+            <div><span id="st-won">–</span><label>V</label></div>
+            <div><span id="st-draw">–</span><label>N</label></div>
+            <div><span id="st-lost">–</span><label>D</label></div>
+          </div>
+        </div>
+        <a class="btn btn-outline" href="https://www.eurosport.fr/football/ligue-2/2025-2026/classements.shtml" target="_blank" rel="noopener">Voir le classement complet en direct</a>
+      </div>
     </div>
   </div>
 </section>
@@ -419,12 +502,115 @@
     }).join('');
   }
 
+  // ---------- Countdown + matches ----------
+  var countdownTimer = null;
+  function fmtMatchDate(d){
+    try{
+      return new Date(d).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) +
+        ' · ' + new Date(d).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+    }catch(e){ return ''; }
+  }
+  function startCountdown(targetDate){
+    var el = { d: document.getElementById('cd-days'), h: document.getElementById('cd-hours'),
+      m: document.getElementById('cd-mins'), s: document.getElementById('cd-secs') };
+    function tick(){
+      var diff = new Date(targetDate).getTime() - Date.now();
+      if(diff < 0) diff = 0;
+      var days = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      var secs = Math.floor((diff % 60000) / 1000);
+      el.d.textContent = String(days).padStart(2,'0');
+      el.h.textContent = String(hours).padStart(2,'0');
+      el.m.textContent = String(mins).padStart(2,'0');
+      el.s.textContent = String(secs).padStart(2,'0');
+    }
+    if(countdownTimer) clearInterval(countdownTimer);
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+  function renderMatches(rows){
+    var emptyEl = document.getElementById('countdown-empty');
+    var bodyEl = document.getElementById('countdown-body');
+    var listEl = document.getElementById('upcoming-list');
+    if(!rows || rows.length === 0){
+      emptyEl.hidden = false;
+      bodyEl.hidden = true;
+      listEl.innerHTML = '';
+      if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
+      return;
+    }
+    emptyEl.hidden = true;
+    bodyEl.hidden = false;
+    var next = rows[0];
+    var venueLabel = next.venue === 'Extérieur' ? 'Extérieur' : 'Domicile';
+    document.getElementById('cd-opponent').textContent =
+      (next.venue === 'Extérieur' ? (next.opponent + ' — ASSE') : ('ASSE — ' + next.opponent));
+    document.getElementById('cd-meta').textContent =
+      venueLabel + ' · ' + (next.competition || 'Ligue 2 BKT') + ' · ' + fmtMatchDate(next.match_date);
+    startCountdown(next.match_date);
+
+    var rest = rows.slice(1, 5);
+    listEl.innerHTML = rest.map(function(m){
+      return '<div class="upcoming-item">' +
+        '<span class="uo">' + esc(m.venue === 'Extérieur' ? (m.opponent + ' — ASSE') : ('ASSE — ' + m.opponent)) + '</span>' +
+        '<span class="ud">' + esc(fmtMatchDate(m.match_date)) + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  // ---------- Standing ----------
+  function renderStanding(row){
+    var emptyEl = document.getElementById('standing-empty');
+    var bodyEl = document.getElementById('standing-body');
+    if(!row){
+      emptyEl.hidden = false;
+      bodyEl.hidden = true;
+      return;
+    }
+    emptyEl.hidden = true;
+    bodyEl.hidden = false;
+    document.getElementById('st-rank').textContent = row.rank != null ? row.rank + 'e' : '–';
+    document.getElementById('st-points').textContent = row.points != null ? row.points : '–';
+    document.getElementById('st-played').textContent = row.played != null ? row.played : '–';
+    document.getElementById('st-won').textContent = row.won != null ? row.won : '–';
+    document.getElementById('st-draw').textContent = row.draw != null ? row.draw : '–';
+    document.getElementById('st-lost').textContent = row.lost != null ? row.lost : '–';
+    document.getElementById('st-updated').textContent = row.updated_at ? ('Mis à jour le ' + fmtDate(row.updated_at)) : '';
+  }
+
   // Live content from Supabase. If supabase-config.js still has placeholder
   // keys, or the project isn't reachable, the page simply keeps the
   // placeholder state already in the HTML — nothing breaks.
   try{
     if(typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL.indexOf('COLLE_ICI') === -1){
       var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      function loadMatches(){
+        sb.from('matches').select('*').gte('match_date', new Date().toISOString())
+          .order('match_date', {ascending:true}).limit(6)
+          .then(function(res){
+            if(res.error){ console.warn('matches:', res.error); return; }
+            renderMatches(res.data);
+          });
+      }
+      function loadStanding(){
+        sb.from('standing').select('*').eq('id', 'asse').maybeSingle()
+          .then(function(res){
+            if(res.error){ console.warn('standing:', res.error); return; }
+            renderStanding(res.data);
+          });
+      }
+
+      loadMatches();
+      loadStanding();
+
+      sb.channel('public:matches')
+        .on('postgres_changes', {event:'*', schema:'public', table:'matches'}, loadMatches)
+        .subscribe();
+      sb.channel('public:standing')
+        .on('postgres_changes', {event:'*', schema:'public', table:'standing'}, loadStanding)
+        .subscribe();
 
       function loadCreations(){
         sb.from('creations').select('*').order('created_at', {ascending:false}).limit(24)
