@@ -127,6 +127,17 @@
 
 <div id="dash" hidden>
   <main class="wrap">
+    <div class="card" style="margin-bottom:16px">
+      <h2>Envoyer une notification</h2>
+      <p class="sub">Elle apparaît sur le site, dans la cloche. Épinglée, elle reste aussi affichée en haut.</p>
+      <form id="nf-form">
+        <div class="field"><label for="nf-text">Message</label><textarea id="nf-text" maxlength="300" required></textarea></div>
+        <div class="field"><label><input type="checkbox" id="nf-pin" style="width:auto"> Important : épingler</label></div>
+        <button class="btn btn-gold" type="submit" id="nf-submit">Envoyer</button>
+        <p class="msg" id="nf-msg"></p>
+      </form>
+      <div class="list" id="nf-list"></div>
+    </div>
     <div class="grid">
       <div>
         <div class="card">
@@ -434,6 +445,40 @@
     });
   });
 
+  // ---------- Notifications ----------
+  function loadNotifs(){
+    sb.from('notifications').select('*').order('pinned', {ascending:false}).order('created_at', {ascending:false}).limit(20).then(function(res){
+      if(res.error){ setMsg('nf-msg', 'Erreur : ' + res.error.message, false); return; }
+      document.getElementById('nf-list').innerHTML = res.data.map(function(n){
+        return '<div class="row"><div class="meta"><strong>' + (n.pinned ? '📌 ' : '') + esc(n.message) + '</strong><span>' + esc(fmtDate(n.created_at)) + '</span></div>' +
+          '<button type="button" class="btn btn-ghost pin" data-id="' + esc(n.id) + '" data-pinned="' + (n.pinned ? '1' : '') + '">' + (n.pinned ? 'Désépingler' : 'Épingler') + '</button>' +
+          '<button type="button" class="btn btn-danger del" data-kind="notif" data-id="' + esc(n.id) + '">Supprimer</button></div>';
+      }).join('') || '<p class="empty-hint">Aucune notification.</p>';
+    });
+  }
+  document.getElementById('nf-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var text = document.getElementById('nf-text').value.trim();
+    if(!text) return;
+    var btn = document.getElementById('nf-submit');
+    btn.disabled = true;
+    sb.from('notifications').insert({ message: text, pinned: document.getElementById('nf-pin').checked }).then(function(res){
+      btn.disabled = false;
+      if(res.error){ setMsg('nf-msg', 'Échec : ' + res.error.message, false); return; }
+      setMsg('nf-msg', 'Notification envoyée.', true);
+      document.getElementById('nf-form').reset();
+      loadNotifs();
+    });
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.pin');
+    if(!b) return;
+    sb.from('notifications').update({ pinned: !b.getAttribute('data-pinned') }).eq('id', b.getAttribute('data-id')).then(function(res){
+      if(res.error){ setMsg('nf-msg', 'Échec : ' + res.error.message, false); return; }
+      loadNotifs();
+    });
+  });
+
   var armed = {};
   document.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('.del');
@@ -444,10 +489,11 @@
     if(armed[key]){
       clearTimeout(armed[key]);
       delete armed[key];
-      var table = kind === 'creation' ? 'creations' : (kind === 'match' ? 'matches' : 'actus');
+      var table = kind === 'notif' ? 'notifications' : kind === 'creation' ? 'creations' : (kind === 'match' ? 'matches' : 'actus');
       sb.from(table).delete().eq('id', id).then(function(res){
         if(!res.error){
-          if(kind === 'creation') loadCreations();
+          if(kind === 'notif') loadNotifs();
+          else if(kind === 'creation') loadCreations();
           else if(kind === 'match') loadMatches();
           else loadActus();
         }
@@ -520,6 +566,7 @@
     loadActus();
     loadMatches();
     loadStanding();
+    loadNotifs();
   }
   function showGate(){
     document.getElementById('gate').hidden = false;

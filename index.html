@@ -294,7 +294,7 @@
   :root{--green-900:#0a5a34; --green-700:#107a46; --green-600:#159858; --gold-500:#ccb786; --gold-300:#e8dcba; --bg:#f4f6f4; --line:#e0e5e1}
   header.site{background:#fff; border-bottom:4px solid var(--green-600); box-shadow:0 3px 0 var(--gold-500)}
   .brand img{height:56px}
-  .crest-name{color:var(--green-900); font-size:22px}
+  .crest-name{color:#fff; font-size:22px}
   .crest-sub{color:var(--green-600); font-weight:600}
   nav.primary a{color:var(--green-900); border-radius:0; font-size:16px; font-weight:700}
   nav.primary a:hover{background:#eaf4ee; color:var(--green-900)}
@@ -366,6 +366,33 @@
     nav.primary{border-top:1px solid var(--line); padding:0 2px env(safe-area-inset-bottom,0px)}
     nav.primary a{padding:9px 0 10px}
   }
+
+  /* Onglets : en haut, sur une seule ligne */
+  body{padding-bottom:0}
+  nav.primary{position:static; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; width:auto; padding:0; border:0; overflow:visible; background:transparent}
+  nav.primary a{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:6px 8px; font-size:13px; letter-spacing:0; white-space:nowrap;
+    border:0; border-bottom:3px solid transparent; border-radius:0; background:none; color:#fff}
+  nav.primary a svg{width:18px; height:18px}
+  nav.primary a[aria-current="page"]{background:none; border-color:var(--gold-500); color:var(--gold-300)}
+  @media (max-width:1000px){ nav.primary{width:100%; flex:1 1 100%} }
+  @media (max-width:760px){
+    .topbar{padding-left:4px; padding-right:4px; padding-bottom:0}
+    nav.primary a{padding:6px 0; font-size:clamp(9.5px,3vw,13px)}
+  }
+
+  /* Fond des pages : même vert que l'accueil */
+  :root:root:root:root{--bg:#0f7543; --ink-soft:#e3f1e9; --line:#2a9461}
+  body,.creations{background:#0f7543}
+
+  /* Notifications */
+  #bell{position:relative; margin-left:auto; flex:none; background:none; border:0; font-size:22px; cursor:pointer; padding:6px}
+  #bell-count{position:absolute; top:0; right:0; min-width:18px; border-radius:9px; background:#d7263d; color:#fff; font:700 11px/18px sans-serif}
+  #notif-panel{max-height:50vh; overflow-y:auto; padding-block:10px; color:#fff}
+  .notif{padding:10px 0; border-top:1px solid rgba(255,255,255,.18); white-space:pre-line; overflow-wrap:anywhere}
+  .notif small{display:block; color:var(--gold-300)}
+  #notif-pinned{background:var(--gold-500); color:#07351f; padding:4px 16px; font-weight:600}
+  #notif-pinned .notif{border:0; padding:6px 0}
+  #notif-pinned small{display:none}
 </style>
 </head>
 <body>
@@ -379,6 +406,7 @@
         <span class="crest-sub">Site · ADV</span>
       </div>
     </div>
+    <button type="button" id="bell" aria-label="Notifications" aria-expanded="false">🔔<span id="bell-count" hidden></span></button>
     <nav class="primary">
       <a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Accueil</a>
       <a href="#calendrier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>Classement</a>
@@ -388,7 +416,9 @@
       <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>Contact</a>
     </nav>
   </div>
+  <div class="wrap" id="notif-panel" hidden><p>Aucune notification.</p></div>
 </header>
+<div id="notif-pinned" hidden></div>
 
 <section id="accueil" class="hero" data-page="accueil">
   <div class="wrap">
@@ -821,6 +851,54 @@
         .subscribe();
     }
   }catch(e){ console.warn('Supabase indisponible :', e); }
+})();
+</script>
+<script>
+(function(){
+  if(typeof SUPABASE_URL === 'undefined' || SUPABASE_URL.indexOf('COLLE_ICI') !== -1 || !window.supabase) return;
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var bell = document.getElementById('bell'), panel = document.getElementById('notif-panel');
+  var count = document.getElementById('bell-count'), top = document.getElementById('notif-pinned');
+  var rows = [];
+  function seen(){ try{ return localStorage.getItem('notifSeen') || ''; }catch(e){ return ''; } }
+  function item(n){
+    var d = document.createElement('div');
+    d.className = 'notif';
+    d.textContent = (n.pinned ? '📌 ' : '') + n.message;
+    var s = document.createElement('small');
+    s.textContent = new Date(n.created_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long'});
+    d.appendChild(s);
+    return d;
+  }
+  function badge(){
+    var n = rows.filter(function(r){ return r.created_at > seen(); }).length;
+    count.textContent = n; count.hidden = !n;
+  }
+  function markSeen(){
+    var last = rows.map(function(r){ return r.created_at; }).sort().pop();
+    try{ if(last) localStorage.setItem('notifSeen', last); }catch(e){}
+    badge();
+  }
+  function load(){
+    sb.from('notifications').select('*').order('pinned', {ascending:false}).order('created_at', {ascending:false}).limit(20).then(function(res){
+      if(res.error){ console.warn('notifications:', res.error); return; }
+      rows = res.data;
+      panel.replaceChildren.apply(panel, rows.map(item));
+      if(!rows.length) panel.textContent = 'Aucune notification.';
+      var pins = rows.filter(function(r){ return r.pinned; });
+      top.replaceChildren.apply(top, pins.map(item));
+      top.hidden = !pins.length;
+      if(panel.hidden) badge(); else markSeen();
+    });
+  }
+  bell.addEventListener('click', function(){
+    panel.hidden = !panel.hidden;
+    bell.setAttribute('aria-expanded', String(!panel.hidden));
+    if(!panel.hidden) markSeen();
+  });
+  load();
+  sb.channel('public:notifications').on('postgres_changes', {event:'*', schema:'public', table:'notifications'}, load).subscribe();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
 })();
 </script>
 </body>
