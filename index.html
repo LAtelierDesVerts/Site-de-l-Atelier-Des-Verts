@@ -782,7 +782,7 @@ html,body{overflow-x:clip}
 })();
 </script>
 <section class="extra" data-page="calendrier" hidden><div class="wrap"><div class="box" id="results">
-  <h3>Derniers résultats</h3><div id="results-list">Aucun résultat pour le moment.</div>
+  <h3>Derniers résultats</h3><div id="results-list">Aucun résultat pour le moment.</div><button type="button" id="results-all" aria-expanded="false" style="margin-top:14px;padding:10px 18px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer" hidden>Voir tous les résultats</button>
 </div></div></section>
 
 
@@ -1026,6 +1026,8 @@ html,body{overflow-x:clip}
       emptyEl.hidden = false;
       bodyEl.hidden = true;
       listEl.innerHTML = '';
+      var vieux = document.getElementById('upcoming-all');
+      if(vieux) vieux.hidden = true;
       if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
       return;
     }
@@ -1039,7 +1041,21 @@ html,body{overflow-x:clip}
       venueLabel + ' · ' + (next.competition || 'Ligue 2 BKT') + ' · ' + fmtMatchDate(next.match_date);
     startCountdown(next.match_date);
 
-    var rest = rows.slice(1, 5);
+    var btn = document.getElementById('upcoming-all');
+    if(!btn){
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'upcoming-all';
+      btn.style.cssText = 'margin-top:14px;padding:10px 18px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer';
+      listEl.after(btn);
+    }
+    var tous = btn.getAttribute('aria-expanded') === 'true';
+    function libelle(){ btn.textContent = tous ? 'Réduire' : 'Voir tous les prochains matchs (' + (rows.length - 1) + ')'; }
+    btn.setAttribute('aria-expanded', String(tous));
+    btn.hidden = rows.length <= 6;
+    btn.onclick = function(){ btn.setAttribute('aria-expanded', String(!tous)); renderMatches(rows); };
+    libelle();
+
+    var rest = tous ? rows.slice(1) : rows.slice(1, 6);
     listEl.innerHTML = rest.map(function(m){
       return '<div class="upcoming-item">' +
         '<span class="uo">' + esc(m.venue === 'Extérieur' ? (m.opponent + ' — ASSE') : ('ASSE — ' + m.opponent)) + '</span>' +
@@ -1085,7 +1101,7 @@ html,body{overflow-x:clip}
 
       function loadMatches(){
         sb.from('matches').select('*').gte('match_date', new Date().toISOString())
-          .order('match_date', {ascending:true}).limit(6)
+          .order('match_date', {ascending:true})
           .then(function(res){
             if(res.error){ console.warn('matches:', res.error); relance(loadMatches); return; }
             loadMatches.essais = 0;
@@ -1237,12 +1253,23 @@ html,body{overflow-x:clip}
   function title(m){ return m.venue === 'Extérieur' ? m.opponent + ' — ASSE' : 'ASSE — ' + m.opponent; }
 
   // Résultats
+  var tous = false, boutonTous = document.getElementById('results-all');
+  boutonTous.addEventListener('click', function(){
+    tous = !tous;
+    boutonTous.setAttribute('aria-expanded', String(tous));
+    loadResults();
+  });
+  // Lecture sans session Google/admin, pour avoir toujours les mêmes résultats
+  var lecture = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+    {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey:'adv-resultats'}});
   function loadResults(){
-  sb.from('matches').select('*').lt('match_date', new Date().toISOString()).not('score_asse', 'is', null)
-    .order('match_date', {ascending:false}).limit(5).then(function(res){
-      if(res.error || !res.data.length) return;
-      document.getElementById('results-list').textContent = '';
-      res.data.forEach(function(m){
+  lecture.from('matches').select('*').lt('match_date', new Date().toISOString()).not('score_asse', 'is', null)
+    .order('match_date', {ascending:false}).then(function(res){
+      if(res.error) return;
+      boutonTous.hidden = res.data.length <= 5;
+      boutonTous.textContent = tous ? 'Réduire' : 'Voir tous les résultats (' + res.data.length + ')';
+      document.getElementById('results-list').textContent = res.data.length ? '' : 'Aucun résultat pour le moment.';
+      (tous ? res.data : res.data.slice(0, 5)).forEach(function(m){
         var d = document.createElement('div'); d.className = 'res';
         var a = document.createElement('span'); a.textContent = title(m);
         var b = document.createElement('strong');
