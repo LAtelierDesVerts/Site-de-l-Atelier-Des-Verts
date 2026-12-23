@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="supported-color-schemes" content="dark light">
 <title>L'Atelier Des Verts</title>
 <meta name="description" content="Affiches, visuels et actu de l’AS Saint-Étienne par L’Atelier Des Verts.">
 <meta property="og:type" content="website">
@@ -1370,6 +1372,7 @@ html,body{overflow-x:clip}
 <p id="google-msg" role="status"></p>
 <button type="button" id="set-push">Activer les notifications</button>
 <p id="push-msg" role="status"></p>
+<button type="button" id="set-look"></button>
 <button type="button" id="set-size"></button>
 <button type="button" id="set-install">Ajouter à l’écran d’accueil</button>
 <button type="button" id="set-share">Partager le site</button>
@@ -1377,6 +1380,19 @@ html,body{overflow-x:clip}
 <p><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · <a href="conditions.html" style="color:inherit">Conditions d’utilisation</a></p>
 <form method="dialog"><button>Fermer</button></form>
 </dialog>
+<script>
+(function(){
+  var btn=document.getElementById('set-look'), h=document.documentElement;
+  var looks=['','clair','fonce'], noms=['Vert','Blanc','Foncé'];
+  var i=Math.max(0,looks.indexOf(h.getAttribute('data-look')||''));
+  function show(){ h.setAttribute('data-look',looks[i]); btn.textContent='Couleur : '+noms[i]; }
+  show();
+  btn.onclick=function(){
+    i=(i+1)%looks.length; show();
+    try{ localStorage.setItem('adv-look',looks[i]); }catch(e){}
+  };
+})();
+</script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)}, d=$('settings'), big=false;
@@ -1444,5 +1460,19 @@ html,body{overflow-x:clip}
 .countdown-card .cd-timer::before,.countdown-card .cd-timer::after{display:none}
 #adm-tabs{border-top:0!important}
 </style>
+<style>
+/* Thèmes : vert (par défaut), blanc, foncé */
+html:root[data-look="fonce"]{--deep:#08100c;--card:#141f19;--surface:#141f19;--bg:#08100c;--line:#2a3a31;--ink:#eef3ee;--ink-soft:#b9c6bc;color-scheme:dark}
+html:root[data-look="fonce"] body,html:root[data-look="fonce"] header.site,html:root[data-look="fonce"] nav.primary,html:root[data-look="fonce"] .hero,html:root[data-look="fonce"] .chant-strip,html:root[data-look="fonce"] .panel,html:root[data-look="fonce"] footer,html:root[data-look="fonce"] .creations{background:#08100c!important}
+html:root[data-look="fonce"] .box,html:root[data-look="fonce"] .cal-card,html:root[data-look="fonce"] .about-card,html:root[data-look="fonce"] .feed-card,html:root[data-look="fonce"] .post-item,html:root[data-look="fonce"] .contact-card,html:root[data-look="fonce"] .adv-card,html:root[data-look="fonce"] .gal-note,html:root[data-look="fonce"] .copy-row,html:root[data-look="fonce"] .standing-stats div,html:root[data-look="fonce"] .tv,html:root[data-look="fonce"] .tv-main,html:root[data-look="fonce"] .feed-tag,html:root[data-look="fonce"] .cat,html:root[data-look="fonce"] .cap,html:root[data-look="fonce"] .btn-outline,html:root[data-look="fonce"] #settings,html:root[data-look="fonce"] #a2hs,html:root[data-look="fonce"] #gal-grid .gal-tile{background:#141f19!important}
+html:root[data-look="clair"]{--deep:#fff;--card:#f1f5f2;--surface:#f1f5f2;--bg:#fff;--line:#d5e0d9;--ink:#122018;--ink-soft:#44584c;color-scheme:light}
+html:root[data-look="clair"] body,html:root[data-look="clair"] header.site,html:root[data-look="clair"] nav.primary,html:root[data-look="clair"] .hero,html:root[data-look="clair"] .chant-strip,html:root[data-look="clair"] .panel,html:root[data-look="clair"] footer,html:root[data-look="clair"] .creations{background:#fff!important}
+html:root[data-look="clair"] .box,html:root[data-look="clair"] .cal-card,html:root[data-look="clair"] .about-card,html:root[data-look="clair"] .feed-card,html:root[data-look="clair"] .post-item,html:root[data-look="clair"] .contact-card,html:root[data-look="clair"] .adv-card,html:root[data-look="clair"] .gal-note,html:root[data-look="clair"] .copy-row,html:root[data-look="clair"] .standing-stats div,html:root[data-look="clair"] .tv,html:root[data-look="clair"] .tv-main,html:root[data-look="clair"] .feed-tag,html:root[data-look="clair"] .cat,html:root[data-look="clair"] .cap,html:root[data-look="clair"] .btn-outline,html:root[data-look="clair"] #settings,html:root[data-look="clair"] #a2hs,html:root[data-look="clair"] #gal-grid .gal-tile{background:#f1f5f2!important}
+html:root[data-look="clair"] .panel{border-color:#d5e0d9!important}
+html:root[data-look="clair"] body *:not(button,button *,.btn,.btn *,#lb,#lb *){color:#122018!important}
+html:root[data-look="clair"] :is(button,.btn):not(#gear,header.site button,nav button,#home-gal button,.gal-tile,#lb button,#jeux-root button){background:#0f7a46!important;color:#fff!important}
+html:root[data-look="clair"] :is(.btn,button) *{color:inherit!important}
+</style>
+<script>try{var l=localStorage.getItem('adv-look');if(l)document.documentElement.setAttribute('data-look',l);}catch(e){}</script>
 </body>
 </html>
