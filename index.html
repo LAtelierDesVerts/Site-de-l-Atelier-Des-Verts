@@ -777,6 +777,19 @@ html,body{overflow-x:clip}
       li.append(b, new Date(m.match_date).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(m.competition?' · '+m.competition:''));
       cal.append(li);
     });
+    // 5 prochains matchs par défaut, avec option pour tout voir
+    if(next.length>5){
+      var items=cal.children, tous=false, btn=document.createElement('button');
+      btn.type='button';
+      btn.style.cssText='margin-top:14px;padding:10px 18px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer';
+      var appliquer=function(){
+        for(var i=5;i<items.length;i++) items[i].style.display=tous?'':'none';
+        btn.textContent=tous?'Réduire':'Voir tous les prochains matchs ('+next.length+')';
+        btn.setAttribute('aria-expanded', String(tous));
+      };
+      btn.onclick=function(){ tous=!tous; appliquer(); };
+      cal.after(btn); appliquer();
+    }
     st.textContent=n?n+' match(s) · '+bp+' but(s) marqué(s) · '+bc+' encaissé(s) · '+cs+' sans encaisser':'Aucun score disponible pour le moment.';
   }, fail);
 })();
