@@ -626,6 +626,7 @@ section{padding-block:32px}
 .adv-sub a,.adv-links a{color:var(--gold-300);display:inline-block;padding:10px 0;margin-right:20px}
 nav.primary{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 html,body{overflow-x:clip}
+#baro-root{margin-top:40px}#baro-root h3{margin-bottom:12px}
 #jeux-root{align-items:stretch}#jeux-root .btn{min-height:48px;white-space:normal}#jeux-root .jeu{text-align:left}#jeux-root button:disabled{cursor:default}#jeux-root input{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:0;background:#fff;color:#111}#jeux-root ol{margin:0;padding-left:20px}
 @media(max-width:760px){.hero-crest{width:120px;order:-1}}
 </style>
@@ -1373,5 +1374,16 @@ html,body{overflow-x:clip}
 </script>
 <script src="jeux.js"></script>
 <script src="barometre.js"></script>
+<style>
+/* Style plat : sans liserés dorés ni ombres */
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+.box,.panel-head,.standing-stats,.tv-main,.standing-card .cal-label{border-top:0!important;border-bottom:0!important}
+.cal-card.countdown-card,.cal-card.standing-card,.adv-card,#gal-grid .gal-tile,#gal-grid .cat,#gal-grid .cap,#home-gal button,:is(#post-list,#home-posts) .post-item,:is(#post-list,#home-posts) .feed-tag,.standing-card .btn-outline,.standing-card .tv,.countdown-card #countdown-body{border:0!important}
+.cal-card.countdown-card{background:#0f4c32!important}
+.countdown-card :is(.cal-label,h3,.cd-meta,.empty-hint,.upcoming-list,.uo,.ud){color:#fff!important}
+.countdown-card .cd-timer{border:0!important;background:none!important}
+.countdown-card .cd-timer::before,.countdown-card .cd-timer::after{display:none}
+#adm-tabs{border-top:0!important}
+</style>
 </body>
 </html>

@@ -703,5 +703,16 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </script>
 <script src="jeux.js"></script>
 <script src="barometre.js"></script>
+<style>
+/* Style plat : sans liserés dorés ni ombres */
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+.box,.panel-head,.standing-stats,.tv-main,.standing-card .cal-label{border-top:0!important;border-bottom:0!important}
+.cal-card.countdown-card,.cal-card.standing-card,.adv-card,#gal-grid .gal-tile,#gal-grid .cat,#gal-grid .cap,#home-gal button,:is(#post-list,#home-posts) .post-item,:is(#post-list,#home-posts) .feed-tag,.standing-card .btn-outline,.standing-card .tv,.countdown-card #countdown-body{border:0!important}
+.cal-card.countdown-card{background:#0f4c32!important}
+.countdown-card :is(.cal-label,h3,.cd-meta,.empty-hint,.upcoming-list,.uo,.ud){color:#fff!important}
+.countdown-card .cd-timer{border:0!important;background:none!important}
+.countdown-card .cd-timer::before,.countdown-card .cd-timer::after{display:none}
+#adm-tabs{border-top:0!important}
+</style>
 </body>
 </html>
