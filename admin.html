@@ -536,7 +536,9 @@
         }
         return '<div class="row" style="flex-wrap:wrap"><div class="meta"><strong>' + esc(m.opponent) + '</strong><span>' + esc(fmtDate(m.match_date)) + '</span></div>' +
           input('sa', 'ASSE', m.score_asse) + input('so', 'Adv.', m.score_opp) +
-          '<button type="button" class="btn btn-gold save-score"' + (later ? ' disabled' : '') + ' data-id="' + esc(m.id) + '">Enregistrer</button></div>';
+          '<button type="button" class="btn btn-gold save-score"' + (later ? ' disabled' : '') + ' data-id="' + esc(m.id) + '">Enregistrer</button>' +
+          (m.score_asse != null || m.score_opp != null ? '<button type="button" class="btn btn-danger clear-score" data-id="' + esc(m.id) + '">Supprimer le score</button>' : '') +
+          '</div>';
       }).join('') || '<p class="empty-hint">Ajoute d’abord un match.</p>';
     });
   }
@@ -548,6 +550,25 @@
     sb.from('matches').update({score_asse:Number(x), score_opp:Number(y)}).eq('id', b.getAttribute('data-id')).select().then(function(res){
       var ok = !res.error && res.data.length > 0;
       setMsg('rs-msg', ok ? 'Score enregistré.' : 'Échec de l\'enregistrement.', ok);
+      if(ok) loadResults();
+    });
+  });
+
+  // Supprime uniquement le score (le match reste), avec confirmation en 2 appuis
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.clear-score');
+    if(!b) return;
+    if(!b.getAttribute('data-armed')){
+      b.setAttribute('data-armed', '1');
+      b.textContent = 'Confirmer ?';
+      setTimeout(function(){ b.removeAttribute('data-armed'); b.textContent = 'Supprimer le score'; }, 4000);
+      return;
+    }
+    b.disabled = true;
+    sb.from('matches').update({score_asse:null, score_opp:null}).eq('id', b.getAttribute('data-id')).select().then(function(res){
+      var ok = !res.error && res.data.length > 0;
+      setMsg('rs-msg', ok ? 'Score supprimé.' : 'Échec de la suppression.', ok);
+      if(ok) loadResults(); else b.disabled = false;
     });
   });
 
