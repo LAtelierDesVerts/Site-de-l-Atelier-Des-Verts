@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="L’Atelier Des Verts">
 <meta property="og:description" content="Affiches, visuels et actu de l’AS Saint-Étienne. Allez les Verts !">
-<meta property="og:image" content="ADRESSE_DU_SITE/logo.png">
+<meta property="og:image" content="https://latelierdesverts.github.io/Site-de-l-Atelier-Des-Verts/logo.png">
 <meta name="description" content="L'Atelier Des Verts — page de supporter passionné de l'AS Saint-Étienne : visuels graphiques, affiches de match et actu des Verts.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
@@ -602,6 +602,33 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     document.dispatchEvent(new Event('adv-push'));
   });
 </script>
+<style>
+/* Phase 1 : vert profond, blanc, or discret */
+:root{--deep:#0a3d27;--card:#0f4c32;--gold-500:#c9ad6e;--gold-300:#e3d3aa}
+body,header.site,.hero,.chant-strip,.panel,footer{background:var(--deep)!important}
+footer,.hero p.lede,.adv{color:#fff}
+header.site{border-bottom:1px solid rgba(201,173,110,.45)}
+.chant-strip{display:none}
+section{padding-block:32px}
+.hero .wrap{padding-block:40px}
+.panel{border:1px solid rgba(255,255,255,.12)}
+.news .wrap{display:flex;flex-direction:column}
+.news .panel:nth-child(2){order:-1}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.adv-card{background:var(--card);border:1px solid rgba(201,173,110,.3);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.adv-card h2,.adv-h{color:#fff;font-size:1.6rem}
+.adv-card p{flex:1}
+.adv .btn,.hero .btn{min-height:46px}
+.adv-p{color:#fff;margin:8px 0 16px}
+.adv-list{list-style:none;margin:0;padding:0;width:100%}.adv-list li{padding:10px 0;border-top:1px solid rgba(255,255,255,.15)}.adv-list strong{display:block}
+.adv-sub{display:flex;gap:12px;padding-top:16px}
+.adv-sub[hidden]{display:none!important}
+.adv-sub a,.adv-links a{color:var(--gold-300);display:inline-block;padding:10px 0;margin-right:20px}
+nav.primary{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html,body{overflow-x:clip}
+#jeux-root{align-items:stretch}#jeux-root .btn{min-height:48px;white-space:normal}#jeux-root .jeu{text-align:left}#jeux-root button:disabled{cursor:default}#jeux-root input{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:0;background:#fff;color:#111}#jeux-root ol{margin:0;padding-left:20px}
+@media(max-width:760px){.hero-crest{width:120px;order:-1}}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""><strong>L’ATELIER DES VERTS</strong><i></i></div>
@@ -617,14 +644,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     </div>
     <button type="button" id="bell" aria-label="Notifications" aria-expanded="false">🔔<span id="bell-count" hidden></span></button>
     <button type="button" id="gear" aria-label="Paramètres">⚙️</button>
-    <nav class="primary">
-      <a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Accueil</a>
-      <a href="#calendrier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>Classement</a>
-      <a href="#apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>À propos</a>
-      <a href="#creations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg>Visuels</a>
-      <a href="#actu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Actu</a>
-      <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>Contact</a>
-    </nav>
+    <nav class="primary"><a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Accueil</a><a href="#calendrier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>L’ASSE</a><a href="#communaute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Communauté</a><a href="#jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v10H4zM8 11v4M6 13h4M16 13h.01"/></svg>Jeux</a><a href="#apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>À propos</a></nav>
   </div>
   <div class="wrap" id="notif-panel" hidden><p>Aucune notification.</p></div>
 </header>
@@ -635,11 +655,11 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     <div class="hero-copy">
       <span class="eyebrow">Supporter passionné · AS Saint-Étienne</span>
       <h1>Bienvenue dans<br><em>L'Atelier Des Verts.</em></h1>
-      <p class="lede">Salut les Verts ! Ici on vibre, on chambre un peu, on y croit toujours. Je vous prépare des affiches pour les matchs et je partage les nouvelles du club. Installez-vous, ça fait plaisir de vous voir !</p>
+      <p class="lede">Affiches, visuels et actualité de l’AS Saint-Étienne, par un supporter indépendant.</p>
       <div class="cta-row">
-        <a class="btn btn-gold" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Suivre sur Facebook</a>
-        <a class="btn btn-ghost" href="#creations">Voir les visuels</a>
-        <button type="button" id="a2hs-btn" class="btn btn-ghost">📲 Ajouter à l’écran d’accueil</button>
+<a class="btn btn-gold" href="#creations">Découvrir les créations</a>
+<a class="btn btn-ghost" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Suivre sur Facebook</a>
+<button type="button" id="a2hs-btn" class="btn btn-ghost">📲 Ajouter à l’écran d’accueil</button>
       </div>
     </div>
     <img class="hero-crest" src="logo.png" alt="">
@@ -651,6 +671,24 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     </div>
   </div>
 </section>
+
+<section class="extra" data-page="communaute" hidden><div class="wrap"><h2 class="adv-h">Communauté</h2><p class="adv-p">Le pronostic s’affiche ici quand un match est programmé.</p><div class="box" id="poll" hidden>
+  <h3>Ton pronostic</h3><p id="poll-match"></p>
+  <div class="poll-btns">
+    <button type="button" data-v="v">Victoire</button><button type="button" data-v="n">Nul</button><button type="button" data-v="d">Défaite</button>
+  </div><p id="poll-msg"></p>
+</div><div id="baro-root"></div></div></section>
+
+<section class="news" data-page="accueil"><div class="wrap">
+  <div class="panel">
+    <div class="panel-head"><h2>Derniers visuels</h2><a href="#creations">Tout voir</a></div>
+    <div id="home-gal"><p class="empty">Les prochains visuels apparaîtront ici.</p></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Dernières actus</h2><a href="#actu">Tout lire</a></div>
+    <div class="post-list" id="home-posts"><p class="empty">Les prochaines publications apparaîtront ici.</p></div>
+  </div>
+</div></section>
 
 <section class="home-match" data-page="accueil">
   <div class="wrap">
@@ -672,29 +710,18 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
   </div>
 </section>
 
-<section class="extra" data-page="accueil"><div class="wrap"><div class="box" id="poll" hidden>
-  <h3>Ton pronostic</h3><p id="poll-match"></p>
-  <div class="poll-btns">
-    <button type="button" data-v="v">Victoire</button><button type="button" data-v="n">Nul</button><button type="button" data-v="d">Défaite</button>
-  </div><p id="poll-msg"></p>
-</div></div></section>
-
-<section class="news" data-page="accueil"><div class="wrap">
-  <div class="panel">
-    <div class="panel-head"><h2>Derniers visuels</h2><a href="#creations">Tout voir</a></div>
-    <div id="home-gal"><p class="empty">Les prochains visuels apparaîtront ici.</p></div>
-  </div>
-  <div class="panel">
-    <div class="panel-head"><h2>Dernières actus</h2><a href="#actu">Tout lire</a></div>
-    <div class="post-list" id="home-posts"><p class="empty">Les prochaines publications apparaîtront ici.</p></div>
-  </div>
+<section class="adv" data-page="accueil"><div class="wrap adv-grid">
+<article class="adv-card"><h2>Communauté</h2><p>Donnez votre pronostic pour le prochain match. <span id="baro-home" style="display:block">Votez aussi dans le Baromètre Vert.</span></p><a class="btn btn-gold" href="#communaute">Participer</a></article>
+<article class="adv-card"><h2>Espace Jeux</h2><p>Quiz ASSE, Devine le joueur et Quiz des saisons.</p><a class="btn btn-ghost" href="#jeux">Jouer</a></article>
+<article class="adv-card"><h2>Le projet</h2><p>L’Atelier Des Verts est un projet indépendant, né de la passion pour l’ASSE et de l’envie de créer.</p><a class="btn btn-ghost" href="#apropos">En savoir plus</a></article>
 </div></section>
-
+<section class="adv" data-page="jeux" hidden><div class="wrap"><h2 class="adv-h">Jeux</h2><p class="adv-p">Trois jeux pour tester votre mémoire verte.</p><div id="jeux-root" class="adv-card"><noscript>Activez JavaScript pour jouer.</noscript></div></div></section>
+<nav class="adv-sub wrap" data-page="calendrier" hidden><a href="#actu">Actualités</a></nav>
 <section id="calendrier" class="calendrier" data-page="calendrier" hidden>
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">Match par match</span>
-      <h2>Le classement des Verts</h2>
+      <h2>L’ASSE</h2>
       <p>La position de l'ASSE en Ligue 2 BKT.</p>
     </div>
     <div class="cal-grid">
@@ -718,12 +745,41 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
           </div>
           <span class="rank-sub" id="st-updated"></span>
         </div>
-        <a class="btn btn-outline" href="https://www.eurosport.fr/football/ligue-2/2025-2026/classements.shtml" target="_blank" rel="noopener">Voir le classement complet en direct</a>
+        <a class="btn btn-outline" href="https://sports.orange.fr/football/ligue-2/classement-equipes.html" target="_blank" rel="noopener">Voir le classement complet en direct</a>
       </div>
     </div>
   </div>
 </section>
 
+<section class="adv" data-page="calendrier" hidden><div class="wrap adv-grid">
+<article class="adv-card"><h2>Calendrier</h2><ul class="adv-list" id="asse-cal"><li>Chargement…</li></ul></article>
+<article class="adv-card"><h2>Statistiques</h2><p id="asse-stats">Chargement…</p><small>Calculées sur les scores saisis sur ce site. Seule la position de l’ASSE est suivie au classement.</small></article>
+</div></section>
+<script>
+(function(){
+  var cal=document.getElementById('asse-cal'), st=document.getElementById('asse-stats');
+  function fail(){ cal.textContent=st.textContent='Données indisponibles pour le moment.'; }
+  if(!window.supabase || typeof SUPABASE_URL==='undefined') return fail();
+  window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false,storageKey:'adv-public'}})
+  .from('matches').select('*').order('match_date',{ascending:true}).then(function(r){
+    if(r.error) return fail();
+    var now=Date.now(), next=[], n=0, bp=0, bc=0, cs=0;
+    r.data.forEach(function(m){
+      if(new Date(m.match_date).getTime()>=now){ next.push(m); return; }
+      if(m.score_asse==null || m.score_opp==null) return;
+      n++; bp+=m.score_asse; bc+=m.score_opp; if(m.score_opp===0) cs++;
+    });
+    cal.textContent=next.length?'':'Aucun match programmé pour le moment.';
+    next.forEach(function(m){
+      var li=document.createElement('li'), b=document.createElement('strong');
+      b.textContent=m.venue==='Extérieur'?m.opponent+' — ASSE':'ASSE — '+m.opponent;
+      li.append(b, new Date(m.match_date).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(m.competition?' · '+m.competition:''));
+      cal.append(li);
+    });
+    st.textContent=n?n+' match(s) · '+bp+' but(s) marqué(s) · '+bc+' encaissé(s) · '+cs+' sans encaisser':'Aucun score disponible pour le moment.';
+  }, fail);
+})();
+</script>
 <section class="extra" data-page="calendrier" hidden><div class="wrap"><div class="box" id="results">
   <h3>Derniers résultats</h3><div id="results-list">Aucun résultat pour le moment.</div>
 </div></div></section>
@@ -834,7 +890,8 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
       <img src="logo.png" alt="">
       <span>L'Atelier Des Verts</span>
     </div>
-    <p>Page de supporter indépendante — Allez les Verts.</p>
+    <p class="adv-links"><a href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Facebook</a><a href="#contact">Contact</a><a href="#creations">Créations</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d’utilisation</a></p>
+<p>Projet de supporter indépendant, non affilié officiellement à l’AS Saint-Étienne.</p>
   </div>
 </footer>
 
@@ -847,7 +904,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     if(!document.querySelector('[data-page="' + CSS.escape(name) + '"]')) name = 'accueil';
     pages.forEach(function(p){ p.hidden = p.dataset.page !== name; });
     links.forEach(function(a){
-      if(a.getAttribute('href') === '#' + name) a.setAttribute('aria-current','page');
+      if(a.getAttribute('href') === '#' + ({actu:'calendrier',creations:'accueil',contact:'apropos'}[name] || name)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
     window.scrollTo({top:0, behavior:'instant'});
@@ -1183,7 +1240,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
   function stored(){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
   function totals(){
     Promise.all(['v','n','d'].map(function(c){
-      return sb.from('pronos').select('*', {count:'exact', head:true}).eq('match_id', String(match.id)).eq('choice', c);
+      return sb.from('pronos').select('id', {count:'exact', head:true}).eq('match_id', String(match.id)).eq('choice', c);
     })).then(function(r){
       if(r.some(function(x){ return x.error; })) return;
       var t = r[0].count + r[1].count + r[2].count;
@@ -1212,10 +1269,13 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     b.addEventListener('click', function(){
       if(new Date(match.match_date) <= new Date()){ lock(true); msg.textContent = 'Les votes sont fermés.'; return; }
       lock(true);
+      sb.auth.getSession().then(function(s){
+      if(!s.data.session){ lock(false); msg.textContent = 'Connectez-vous avec Google (bouton ⚙️) pour voter.'; return; }
       sb.from('pronos').insert({match_id:String(match.id), choice:b.dataset.v}).then(function(res){
-        if(res.error){ lock(false); msg.textContent = 'Vote impossible pour le moment.'; return; }
+        if(res.error && res.error.code !== '23505'){ lock(false); msg.textContent = 'Vote impossible pour le moment.'; return; }
         try{ localStorage.setItem(key, b.dataset.v); }catch(e){}
         totals();
+      });
       });
     });
   });
@@ -1311,5 +1371,7 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
   });
 })();
 </script>
+<script src="jeux.js"></script>
+<script src="barometre.js"></script>
 </body>
 </html>

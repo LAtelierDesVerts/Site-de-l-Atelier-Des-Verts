@@ -133,6 +133,17 @@
       <p class="msg" id="rs-msg"></p>
       <div class="list" id="rs-list"></div>
     </div>
+    <div class="card" id="baro-admin" style="margin-bottom:16px">
+      <h2>Sondages (Baromètre Vert)</h2>
+      <form>
+        <label>Question<input name="question" required maxlength="200"></label>
+        <label>Réponses, une par ligne<textarea name="options_" rows="4" required></textarea></label>
+        <label>Clôture (facultatif)<input name="closes" type="datetime-local"></label>
+        <button type="submit" class="btn btn-gold">Publier le sondage</button>
+      </form>
+      <p id="baro-msg" role="status"></p>
+      <div id="baro-list"></div>
+    </div>
     <div class="card" style="margin-bottom:16px">
       <h2>Pronostics</h2>
       <p class="sub">Le vote s’ouvre sur l’accueil pour le prochain match. Pour en ouvrir un, ajoute le match dans « Ajouter un match ».</p>
@@ -506,7 +517,7 @@
       var m = res.data[0];
       if(!m) return show('Aucun match à venir : le vote est fermé.');
       Promise.all(['v','n','d'].map(function(c){
-        return sb.from('pronos').select('*', {count:'exact', head:true}).eq('match_id', String(m.id)).eq('choice', c);
+        return sb.from('pronos').select('id', {count:'exact', head:true}).eq('match_id', String(m.id)).eq('choice', c);
       })).then(function(r){
         if(r.some(function(x){ return x.error; })) return show('Votes indisponibles : lance supabase-maj.sql dans Supabase.');
         show(m.opponent + ' : Victoire ' + r[0].count + ', Nul ' + r[1].count + ', Défaite ' + r[2].count);
@@ -650,14 +661,47 @@
 
   sb.auth.onAuthStateChange(function(event, session){
     document.getElementById('loading').hidden = true;
-    if(session && session.user){ showDash(); } else { showGate(); }
+    if(session && session.user.id === 'bdde647e-76ae-445e-975e-78c0a95a6e34'){ showDash(); } else { showGate(); }
   });
 
   sb.auth.getSession().then(function(res){
     document.getElementById('loading').hidden = true;
-    if(res.data.session){ showDash(); } else { showGate(); }
+    if(res.data.session && res.data.session.user.id === 'bdde647e-76ae-445e-975e-78c0a95a6e34'){ showDash(); } else { showGate(); }
   });
 })();
 </script>
+<div id="adm-tabs" hidden></div>
+<style>
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#dash main{max-width:720px;padding-top:16px}
+#dash .card{margin-bottom:16px;border-radius:14px;box-shadow:none;border:1px solid var(--line)}
+#dash input:not([type=checkbox]),#dash select,#dash textarea{width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+#dash button{min-height:46px}
+#dash form label{margin-top:10px}
+#adm-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:#0a3d27;border-top:2px solid #c9ad6e;padding-bottom:env(safe-area-inset-bottom)}
+#adm-tabs button{min-height:60px;background:none;border:0;color:#fff;font-size:12px;padding:6px 2px}
+#adm-tabs button[aria-current]{color:#e3d3aa;font-weight:700;background:rgba(255,255,255,.1)}
+</style>
+<script>
+(function(){
+  var main=document.querySelector('#dash main'), bar=document.getElementById('adm-tabs'), dash=document.getElementById('dash');
+  var j=document.createElement('div');j.className='card';j.innerHTML='<h2>Jeux</h2><div id="jeux-admin"></div>';main.appendChild(j);
+  var tabs={'Matchs':/match|score|classement|pronostic/i,'Publier':/création|actu/i,'Alertes':/notification/i,'Sondages':/sondage/i,'Jeux':/^jeux/i};
+  var cards=Array.prototype.slice.call(main.querySelectorAll('.card'));
+  cards.forEach(function(c){var t=c.querySelector('h2').textContent;c.dataset.tab=Object.keys(tabs).filter(function(k){return tabs[k].test(t);})[0]||'Matchs';});
+  Array.prototype.slice.call(main.children).forEach(function(n){if(n.classList.contains('grid')){n.querySelectorAll('.card').forEach(function(c){main.appendChild(c);});n.hidden=true;}});
+  function show(k){
+    cards.forEach(function(c){c.hidden=c.dataset.tab!==k;});
+    Array.prototype.forEach.call(bar.children,function(b){if(b.textContent===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    scrollTo(0,0);
+  }
+  Object.keys(tabs).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=function(){show(k);};bar.appendChild(b);});
+  show('Matchs');
+  function sync(){bar.hidden=dash.hidden;}
+  new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['hidden']});sync();
+})();
+</script>
+<script src="jeux.js"></script>
+<script src="barometre.js"></script>
 </body>
 </html>
