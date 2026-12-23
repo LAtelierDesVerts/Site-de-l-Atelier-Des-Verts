@@ -1105,6 +1105,8 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
 </script>
 <dialog id="settings" aria-labelledby="set-t">
 <h2 id="set-t">Paramètres</h2>
+<button type="button" id="set-google">Se connecter avec Google</button>
+<p id="google-msg" role="status"></p>
 <button type="button" id="set-push">Activer les notifications</button>
 <p id="push-msg" role="status"></p>
 <button type="button" id="set-size"></button>
@@ -1145,6 +1147,25 @@ button#a2hs-btn{cursor:pointer;font-family:inherit}
     sub.optIn().then(function(){
       m.textContent=sub.optedIn?'C’est activé, merci !':'Autorisez les notifications dans les réglages de votre navigateur.'; etat();
     }).catch(function(){ m.textContent='Activation impossible pour le moment.'; });
+  });
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('set-google'), m=document.getElementById('google-msg');
+  if(!window.supabase || typeof SUPABASE_URL==='undefined'){ b.hidden=true; return; }
+  var sb=window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY), user=null;
+  function etat(session){
+    user=session?session.user:null;
+    b.textContent=user?'Se déconnecter':'Se connecter avec Google';
+    m.textContent=user?'Connecté : '+((user.user_metadata||{}).full_name||user.email):'';
+  }
+  sb.auth.getSession().then(function(r){ etat(r.data.session); });
+  sb.auth.onAuthStateChange(function(e,session){ etat(session); });
+  b.addEventListener('click',function(){
+    if(user){ sb.auth.signOut({scope:'local'}); return; }
+    sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+location.pathname}})
+      .then(function(r){ if(r.error) m.textContent='Connexion impossible pour le moment.'; });
   });
 })();
 </script>
