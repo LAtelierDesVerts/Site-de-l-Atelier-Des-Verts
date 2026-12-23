@@ -1074,20 +1074,29 @@ html,body{overflow-x:clip}
   // placeholder state already in the HTML — nothing breaks.
   try{
     if(typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL.indexOf('COLLE_ICI') === -1){
-      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+        {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey:'adv-lecture'}});
+
+      // En cas d'échec réseau, on réessaie (4 fois maximum)
+      function relance(f){
+        f.essais = (f.essais || 0) + 1;
+        if(f.essais <= 4) setTimeout(f, f.essais * 2000);
+      }
 
       function loadMatches(){
         sb.from('matches').select('*').gte('match_date', new Date().toISOString())
           .order('match_date', {ascending:true}).limit(6)
           .then(function(res){
-            if(res.error){ console.warn('matches:', res.error); return; }
+            if(res.error){ console.warn('matches:', res.error); relance(loadMatches); return; }
+            loadMatches.essais = 0;
             renderMatches(res.data);
           });
       }
       function loadStanding(){
         sb.from('standing').select('*').eq('id', 'asse').maybeSingle()
           .then(function(res){
-            if(res.error){ console.warn('standing:', res.error); return; }
+            if(res.error){ console.warn('standing:', res.error); relance(loadStanding); return; }
+            loadStanding.essais = 0;
             renderStanding(res.data);
           });
       }
@@ -1105,7 +1114,8 @@ html,body{overflow-x:clip}
       function loadCreations(){
         sb.from('creations').select('*').order('created_at', {ascending:false}).limit(24)
           .then(function(res){
-            if(res.error){ console.warn('creations:', res.error); return; }
+            if(res.error){ console.warn('creations:', res.error); relance(loadCreations); return; }
+            loadCreations.essais = 0;
             renderGallery(res.data.map(function(c){
               return { image:c.image_url, category:c.category, note:c.note, date:c.created_at };
             }));
@@ -1114,7 +1124,8 @@ html,body{overflow-x:clip}
       function loadActus(){
         sb.from('actus').select('*').order('created_at', {ascending:false}).limit(20)
           .then(function(res){
-            if(res.error){ console.warn('actus:', res.error); return; }
+            if(res.error){ console.warn('actus:', res.error); relance(loadActus); return; }
+            loadActus.essais = 0;
             renderPosts(res.data.map(function(a){
               return { tag:a.tag, title:a.title, body:a.body, date:a.created_at, image:a.image_url };
             }));
@@ -1123,6 +1134,14 @@ html,body{overflow-x:clip}
 
       loadCreations();
       loadActus();
+
+      // Recharge au retour sur le site ou quand la connexion revient
+      function toutRecharger(){
+        [loadMatches, loadStanding, loadCreations, loadActus].forEach(function(f){ f.essais = 0; f(); });
+      }
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) toutRecharger(); });
+      window.addEventListener('online', toutRecharger);
+      window.addEventListener('pageshow', function(e){ if(e.persisted) toutRecharger(); });
 
       // Live updates: re-read on any change rather than patching rows in
       // place, which keeps this simple and is cheap at this site's scale.
