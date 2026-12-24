@@ -15,6 +15,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<script>
+// une seule connexion Supabase partagée par toute la page (évite les blocages)
+(function(){
+  var lib=window.supabase, commun;
+  if(!lib) return;
+  window.supabase=Object.assign({},lib,{createClient:function(u,k,o){
+    if(o) return lib.createClient(u,k,o);
+    return commun||(commun=lib.createClient(u,k));
+  }});
+})();
+</script>
 <style>
   :root{
     --green-900:#0b4a2d;
