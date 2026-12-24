@@ -1376,8 +1376,10 @@ html,body{overflow-x:clip}
 <p id="google-msg" role="status"></p>
 <button type="button" id="set-push">Activer les notifications</button>
 <p id="push-msg" role="status"></p>
+<button type="button" id="set-taille">Texte : Normal</button>
+<button type="button" id="set-anim">Animations : Oui</button>
 <button type="button" id="set-look"></button>
-<button type="button" id="set-size"></button>
+
 <button type="button" id="set-install">Ajouter à l’écran d’accueil</button>
 <button type="button" id="set-share">Partager le site</button>
 <button type="button" id="set-reload">Actualiser</button>
@@ -1400,12 +1402,10 @@ html,body{overflow-x:clip}
 </script>
 <script>
 (function(){
-  var $=function(id){return document.getElementById(id)}, d=$('settings'), big=false;
-  try{ big=localStorage.getItem('adv-big')==='1'; }catch(e){}
-  function size(){ document.body.style.zoom=big?'1.12':''; $('set-size').textContent='Grand texte : '+(big?'activé':'désactivé'); }
-  size();
+  var $=function(id){return document.getElementById(id)}, d=$('settings');
+  // reprend l'ancien réglage « Grand texte »
+  try{ if(localStorage.getItem('adv-big')==='1' && !localStorage.getItem('adv-taille')) localStorage.setItem('adv-taille','adv-grand'); localStorage.removeItem('adv-big'); }catch(e){}
   $('gear').onclick=function(){ $('set-install').hidden=$('a2hs-btn').hidden; d.showModal(); };
-  $('set-size').onclick=function(){ big=!big; try{ localStorage.setItem('adv-big',big?'1':'0'); }catch(e){} size(); };
   $('set-install').onclick=function(){ d.close(); $('a2hs-btn').click(); };
   $('set-share').onclick=function(){
     var url=location.origin+location.pathname, b=this;
@@ -1581,6 +1581,31 @@ html:root[data-look="clair"] body :is(#x#x,.adv-suite){background:none!important
     });
   }
   if(jeux){ new MutationObserver(cartes).observe(jeux,{childList:true,subtree:true}); cartes(); }
+})();
+</script>
+<style>
+html.adv-grand body{zoom:1.12}
+html.adv-tresgrand body{zoom:1.25}
+html.adv-calme *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+</style>
+<script>
+(function(){
+  var h=document.documentElement;
+  function lire(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+  function ecrire(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function reglage(id,cle,choix){
+    var b=document.getElementById(id), i=0;
+    choix.forEach(function(c,n){ if(c[0]===lire(cle)) i=n; });
+    function appliquer(){
+      choix.forEach(function(c){ if(c[0]) h.classList.remove(c[0]); });
+      if(choix[i][0]) h.classList.add(choix[i][0]);
+      b.textContent=choix[i][1];
+    }
+    b.addEventListener('click',function(){ i=(i+1)%choix.length; ecrire(cle,choix[i][0]); appliquer(); });
+    appliquer();
+  }
+  reglage('set-taille','adv-taille',[['','Texte : Normal'],['adv-grand','Texte : Grand'],['adv-tresgrand','Texte : Très grand']]);
+  reglage('set-anim','adv-anim',[['','Animations : Oui'],['adv-calme','Animations : Non']]);
 })();
 </script>
 </body>

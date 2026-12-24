@@ -527,7 +527,7 @@
 
   // ---------- Résultats ----------
   function loadResults(){
-    sb.from('matches').select('*').order('match_date', {ascending:false}).limit(20).then(function(res){
+    sb.from('matches').select('*').lte('match_date', new Date().toISOString()).order('match_date', {ascending:false}).limit(60).then(function(res){
       if(res.error){ setMsg('rs-msg', 'Erreur : ' + res.error.message, false); return; }
       document.getElementById('rs-list').innerHTML = res.data.map(function(m){
         var later = new Date(m.match_date) > new Date();
@@ -539,7 +539,7 @@
           '<button type="button" class="btn btn-gold save-score"' + (later ? ' disabled' : '') + ' data-id="' + esc(m.id) + '">Enregistrer</button>' +
           (m.score_asse != null || m.score_opp != null ? '<button type="button" class="btn btn-danger clear-score" data-id="' + esc(m.id) + '">Supprimer le score</button>' : '') +
           '</div>';
-      }).join('') || '<p class="empty-hint">Ajoute d’abord un match.</p>';
+      }).join('') || '<p class="empty-hint">Aucun match joué pour le moment.</p>';
     });
   }
   document.addEventListener('click', function(e){
@@ -706,20 +706,47 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <script>
 (function(){
   var main=document.querySelector('#dash main'), bar=document.getElementById('adm-tabs'), dash=document.getElementById('dash');
-  var j=document.createElement('div');j.className='card';j.innerHTML='<h2>Jeux</h2><div id="jeux-admin"></div>';main.appendChild(j);
-  var tabs={'Matchs':/match|score|classement|pronostic/i,'Publier':/création|actu/i,'Alertes':/notification/i,'Sondages':/sondage/i,'Jeux':/^jeux/i};
-  var cards=Array.prototype.slice.call(main.querySelectorAll('.card'));
-  cards.forEach(function(c){var t=c.querySelector('h2').textContent;c.dataset.tab=Object.keys(tabs).filter(function(k){return tabs[k].test(t);})[0]||'Matchs';});
-  Array.prototype.slice.call(main.children).forEach(function(n){if(n.classList.contains('grid')){n.querySelectorAll('.card').forEach(function(c){main.appendChild(c);});n.hidden=true;}});
-  function show(k){
-    cards.forEach(function(c){c.hidden=c.dataset.tab!==k;});
-    Array.prototype.forEach.call(bar.children,function(b){if(b.textContent===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  var j=document.createElement('div'); j.className='card'; j.innerHTML='<h2></h2><p class="sub"></p><div id="jeux-admin"></div>'; main.appendChild(j);
+  var intro=document.createElement('header'); intro.id='adm-intro'; intro.innerHTML='<h1></h1><p></p>'; main.prepend(intro);
+  // [onglet, icône, titre, explication, [élément repère, titre du bloc, aide]]
+  var pages=[
+    ['Matchs','⚽','Les matchs','Après un match, note le score. Avant, ajoute la rencontre.',[
+      ['rs-list','Noter un score','Écris les deux scores, puis appuie sur « Enregistrer ». Seuls les matchs commencés apparaissent.'],
+      ['mt-form','Ajouter un match','Le match le plus proche s’affiche sur l’accueil avec le compte à rebours.'],
+      ['st-form','Mettre à jour le classement','Recopie la ligne de l’ASSE au classement de Ligue 2.'],
+      ['pr-list','Voir les pronostics','Les votes des visiteurs pour le prochain match.']]],
+    ['Publier','🖼️','Publier sur le site','Un visuel ou une actu apparaît sur le site dès sa publication.',[
+      ['cr-form','Publier un visuel','Choisis une image et une catégorie. La légende est facultative.'],
+      ['actu-form','Publier une actu','Choisis une rubrique, puis écris un titre et un texte.']]],
+    ['Alertes','🔔','Prévenir les visiteurs','Le message s’affiche dans la cloche du site.',[
+      ['nf-form','Envoyer un message','Épingle-le pour qu’il reste en haut du site. Il n’envoie pas d’alerte sur les téléphones.']]],
+    ['Sondages','📊','Le Baromètre Vert','Pose une question à tes visiteurs.',[
+      ['baro-msg','Créer un sondage','Écris une réponse par ligne.']]],
+    ['Jeux','🎮','Les jeux','Gère le contenu des jeux du site.',[
+      ['jeux-admin','Contenu des jeux','']]]
+  ];
+  pages.forEach(function(pg){
+    pg[4].forEach(function(x){
+      var c=document.getElementById(x[0]).closest('.card');
+      c.dataset.tab=pg[0]; c.querySelector('h2').textContent=x[1];
+      var sub=c.querySelector('.sub');
+      if(!sub){ sub=document.createElement('p'); sub.className='sub'; c.querySelector('h2').after(sub); }
+      sub.textContent=x[2]; main.appendChild(c);
+    });
+    var b=document.createElement('button'); b.type='button'; b.dataset.k=pg[0];
+    b.innerHTML='<span aria-hidden="true">'+pg[1]+'</span>'+pg[0];
+    b.onclick=function(){ show(pg); }; bar.appendChild(b);
+  });
+  main.querySelectorAll('.grid').forEach(function(g){ g.remove(); });
+  function show(pg){
+    intro.firstChild.textContent=pg[2]; intro.lastChild.textContent=pg[3];
+    main.querySelectorAll('.card').forEach(function(c){ c.hidden=c.dataset.tab!==pg[0]; });
+    Array.prototype.forEach.call(bar.children,function(b){ if(b.dataset.k===pg[0]) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
     scrollTo(0,0);
   }
-  Object.keys(tabs).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=function(){show(k);};bar.appendChild(b);});
-  show('Matchs');
-  function sync(){bar.hidden=dash.hidden;}
-  new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['hidden']});sync();
+  show(pages[0]);
+  function sync(){ bar.hidden=dash.hidden; }
+  new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['hidden']}); sync();
 })();
 </script>
 <script src="jeux.js"></script>
@@ -734,6 +761,23 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .countdown-card .cd-timer{border:0!important;background:none!important}
 .countdown-card .cd-timer::before,.countdown-card .cd-timer::after{display:none}
 #adm-tabs{border-top:0!important}
+</style>
+<style>
+/* Présentation claire */
+h1,h2,.btn,label,.row .meta strong{text-transform:none!important;letter-spacing:0!important}
+#adm-intro{margin:4px 0 18px}
+#adm-intro h1{font-size:1.7rem;margin:0}
+#adm-intro p{color:var(--ink-soft)}
+#dash .card{padding:18px 16px}
+#dash .card h2{font-size:1.25rem}
+#dash .card .sub{font-size:.95rem;margin:2px 0 14px}
+#dash label{font-size:.95rem;font-weight:600;color:var(--ink)}
+#dash .btn{justify-content:center;font-size:1rem}
+#dash form .btn[type=submit]{width:100%;margin-top:6px}
+#dash .row{flex-wrap:wrap}
+#dash .row .meta{flex:1 1 180px}
+#dash .row .meta span{white-space:normal}
+#adm-tabs span{display:block;font-size:20px}
 </style>
 </body>
 </html>
