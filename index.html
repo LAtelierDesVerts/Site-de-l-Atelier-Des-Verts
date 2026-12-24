@@ -1473,6 +1473,17 @@ html:root[data-look="clair"] body *:not(button,button *,.btn,.btn *,#lb,#lb *){c
 html:root[data-look="clair"] :is(button,.btn):not(#gear,header.site button,nav button,#home-gal button,.gal-tile,#lb button,#jeux-root button){background:#0f7a46!important;color:#fff!important}
 html:root[data-look="clair"] :is(.btn,button) *{color:inherit!important}
 </style>
+<style id="adv-lisibilite">
+/* Lisibilité sur les 3 thèmes */
+html:root:not([data-look="clair"]):not([data-look="fonce"]) body :is(#upcoming-all,#results-all,#asse-cal + button){color:#fff!important;border:2px solid #cdb788!important;background:transparent!important;opacity:1!important}
+html:root[data-look="fonce"] body :is(#upcoming-all,#results-all,#asse-cal + button){color:#fff!important;border:2px solid #cdb788!important;background:transparent!important;opacity:1!important}
+html:root[data-look="fonce"] body :is(#post-list,#home-posts) .post-item :is(h4,h4 *){color:#fff!important}
+html:root[data-look="fonce"] body :is(#post-list,#home-posts) .post-item p{color:#d5e0d9!important}
+html:root[data-look="fonce"] body :is(#post-list,#home-posts) .post-item .post-date{color:#b9c6bc!important}
+html:root[data-look="clair"] body :is(#upcoming-all,#results-all,#asse-cal + button), html:root[data-look="clair"] body #jeux-root :is(button,.btn){background:#0f7a46!important;color:#fff!important;border:2px solid #0f7a46!important;opacity:1!important}
+html:root[data-look="clair"] body #jeux-root :is(button,.btn) *, html:root[data-look="clair"] body :is(#post-list,#home-posts) .post-item .feed-tag{color:#fff!important}
+html:root[data-look="clair"] body :is(#post-list,#home-posts) .post-item .feed-tag, html:root[data-look="fonce"] body :is(#post-list,#home-posts) .post-item .feed-tag{background:#0f7543!important;color:#fff!important}
+</style>
 <script>try{var l=localStorage.getItem('adv-look');if(l)document.documentElement.setAttribute('data-look',l);}catch(e){}</script>
 </body>
 </html>
