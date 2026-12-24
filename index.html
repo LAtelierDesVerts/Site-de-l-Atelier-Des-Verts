@@ -6,7 +6,6 @@
 <meta name="color-scheme" content="dark light">
 <meta name="supported-color-schemes" content="dark light">
 <title>L'Atelier Des Verts</title>
-<meta name="description" content="Affiches, visuels et actu de l’AS Saint-Étienne par L’Atelier Des Verts.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="L’Atelier Des Verts">
 <meta property="og:description" content="Affiches, visuels et actu de l’AS Saint-Étienne. Allez les Verts !">
@@ -632,6 +631,7 @@ html,body{overflow-x:clip}
 #jeux-root{align-items:stretch}#jeux-root .btn{min-height:48px;white-space:normal}#jeux-root .jeu{text-align:left}#jeux-root button:disabled{cursor:default}#jeux-root input{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:0;background:#fff;color:#111}#jeux-root ol{margin:0;padding-left:20px}
 @media(max-width:760px){.hero-crest{width:120px;order:-1}}
 </style>
+<script>try{var l=localStorage.getItem('adv-look');if(l)document.documentElement.setAttribute('data-look',l);}catch(e){}</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""><strong>L’ATELIER DES VERTS</strong><i></i></div>
@@ -653,6 +653,25 @@ html,body{overflow-x:clip}
 </header>
 <div id="notif-pinned" hidden></div>
 
+<section class="home-match" data-page="accueil">
+  <div class="wrap">
+      <div class="cal-card countdown-card" id="countdown-card">
+        <span class="cal-label">Prochain match</span>
+        <div class="empty-hint" id="countdown-empty">Le prochain match sera annoncé ici dès qu'il est programmé.</div>
+        <div id="countdown-body" hidden>
+          <h3 id="cd-opponent">ASSE — Adversaire</h3>
+          <p class="cd-meta" id="cd-meta">Domicile · Ligue 2 BKT · 00/00</p>
+          <div class="cd-timer" id="cd-timer">
+            <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-u">jours</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-u">h</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-u">min</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-u">s</span></div>
+          </div>
+        </div>
+        <div class="upcoming-list" id="upcoming-list"></div>
+      </div>
+  </div>
+</section>
 <section id="accueil" class="hero" data-page="accueil">
   <div class="wrap">
     <div class="hero-copy">
@@ -675,6 +694,7 @@ html,body{overflow-x:clip}
   </div>
 </section>
 
+
 <section class="extra" data-page="communaute" hidden><div class="wrap"><h2 class="adv-h">Communauté</h2><p class="adv-p">Le pronostic s’affiche ici quand un match est programmé.</p><div class="box" id="poll" hidden>
   <h3>Ton pronostic</h3><p id="poll-match"></p>
   <div class="poll-btns">
@@ -693,25 +713,6 @@ html,body{overflow-x:clip}
   </div>
 </div></section>
 
-<section class="home-match" data-page="accueil">
-  <div class="wrap">
-      <div class="cal-card countdown-card" id="countdown-card">
-        <span class="cal-label">Prochain match</span>
-        <div class="empty-hint" id="countdown-empty">Le prochain match sera annoncé ici dès qu'il est programmé.</div>
-        <div id="countdown-body" hidden>
-          <h3 id="cd-opponent">ASSE — Adversaire</h3>
-          <p class="cd-meta" id="cd-meta">Domicile · Ligue 2 BKT · 00/00</p>
-          <div class="cd-timer" id="cd-timer">
-            <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-u">jours</span></div>
-            <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-u">h</span></div>
-            <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-u">min</span></div>
-            <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-u">s</span></div>
-          </div>
-        </div>
-        <div class="upcoming-list" id="upcoming-list"></div>
-      </div>
-  </div>
-</section>
 
 <section class="adv" data-page="accueil"><div class="wrap adv-grid">
 <article class="adv-card"><h2>Communauté</h2><p>Donnez votre pronostic pour le prochain match. <span id="baro-home" style="display:block">Votez aussi dans le Baromètre Vert.</span></p><a class="btn btn-gold" href="#communaute">Participer</a></article>
@@ -776,7 +777,8 @@ html,body{overflow-x:clip}
     next.forEach(function(m){
       var li=document.createElement('li'), b=document.createElement('strong');
       b.textContent=m.venue==='Extérieur'?m.opponent+' — ASSE':'ASSE — '+m.opponent;
-      li.append(b, new Date(m.match_date).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(m.competition?' · '+m.competition:''));
+      var lieu=document.createElement('span'); lieu.className='adv-lieu'+(m.venue==='Extérieur'?' ext':''); lieu.textContent=m.venue==='Extérieur'?'Extérieur':'Domicile';
+      li.append(b, lieu, new Date(m.match_date).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(m.competition?' · '+m.competition:''));
       cal.append(li);
     });
     // 5 prochains matchs par défaut, avec option pour tout voir
@@ -1001,6 +1003,7 @@ html,body{overflow-x:clip}
         '<h4>' + esc(a.title || '') + '</h4>' +
         '<p>' + esc(a.body || '') + '</p>' +
         (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.title || '') + '" loading="lazy">' : '') +
+        '<button type="button" class="adv-share">Partager</button>' +
         '</div>';
     }).join('');
     document.getElementById('home-posts').innerHTML = Array.from(el.children).slice(0, 3).map(function(n){ return n.outerHTML; }).join('');
@@ -1074,6 +1077,7 @@ html,body{overflow-x:clip}
     listEl.innerHTML = rest.map(function(m){
       return '<div class="upcoming-item">' +
         '<span class="uo">' + esc(m.venue === 'Extérieur' ? (m.opponent + ' — ASSE') : ('ASSE — ' + m.opponent)) + '</span>' +
+        '<span class="adv-lieu' + (m.venue === 'Extérieur' ? ' ext">Extérieur' : '">Domicile') + '</span>' +
         '<span class="ud">' + esc(fmtMatchDate(m.match_date)) + '</span>' +
         '</div>';
     }).join('');
@@ -1384,7 +1388,8 @@ html,body{overflow-x:clip}
 (function(){
   var btn=document.getElementById('set-look'), h=document.documentElement;
   var looks=['','clair','fonce'], noms=['Vert','Blanc','Foncé'];
-  var i=Math.max(0,looks.indexOf(h.getAttribute('data-look')||''));
+  var saved=''; try{ saved=localStorage.getItem('adv-look')||''; }catch(e){}
+  var i=Math.max(0,looks.indexOf(saved));
   function show(){ h.setAttribute('data-look',looks[i]); btn.textContent='Couleur : '+noms[i]; }
   show();
   btn.onclick=function(){
@@ -1484,6 +1489,99 @@ html:root[data-look="clair"] body :is(#upcoming-all,#results-all,#asse-cal + but
 html:root[data-look="clair"] body #jeux-root :is(button,.btn) *, html:root[data-look="clair"] body :is(#post-list,#home-posts) .post-item .feed-tag{color:#fff!important}
 html:root[data-look="clair"] body :is(#post-list,#home-posts) .post-item .feed-tag, html:root[data-look="fonce"] body :is(#post-list,#home-posts) .post-item .feed-tag{background:#0f7543!important;color:#fff!important}
 </style>
-<script>try{var l=localStorage.getItem('adv-look');if(l)document.documentElement.setAttribute('data-look',l);}catch(e){}</script>
+<button type="button" id="adv-top" aria-label="Remonter en haut" hidden>↑</button>
+<style>
+.adv-share{align-self:flex-start;min-height:44px;padding:8px 20px;border:0!important;border-radius:99px;background:#0f7a46!important;color:#fff!important;font:inherit;font-weight:700;cursor:pointer}
+#adv-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:48px;height:48px;border:2px solid #cdb788!important;border-radius:50%;background:#0f7a46!important;color:#fff!important;font-size:22px;cursor:pointer}
+#adv-top[hidden]{display:none}
+</style>
+<script>
+(function(){
+  var haut=document.getElementById('adv-top');
+  addEventListener('scroll',function(){ haut.hidden = scrollY < 600; },{passive:true});
+  haut.onclick=function(){ scrollTo({top:0,behavior:'smooth'}); };
+
+  // partage d'une actu
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.adv-share'); if(!b) return;
+    var titre=b.closest('.post-item').querySelector('h4').textContent;
+    var url=location.origin+location.pathname+'#actu';
+    if(navigator.share){ navigator.share({title:titre,text:titre,url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(titre+' '+url).then(function(){ b.textContent='Lien copié'; }); }
+  });
+
+  // barre du téléphone à la couleur du thème
+  var meta=document.querySelector('meta[name="theme-color"]'), h=document.documentElement;
+  function barre(){ var l=h.getAttribute('data-look'); if(meta) meta.content = l==='clair' ? '#ffffff' : l==='fonce' ? '#08100c' : '#138a4e'; }
+  new MutationObserver(barre).observe(h,{attributes:true,attributeFilter:['data-look']});
+  barre();
+})();
+</script>
+<style>
+#accueil.hero .lede,#accueil.hero .hero-crest{display:none}
+#accueil.hero h1{font-size:2rem;margin:0 0 12px}
+#accueil.hero .wrap{padding-top:18px;padding-bottom:18px}
+.home-match #countdown-body h3{font-size:2.2rem;text-align:center;line-height:1.1}
+.home-match #countdown-body :is(.cal-label,.cd-meta){text-align:center}
+.home-match .cd-timer{justify-content:center}
+#adv-prono{display:flex;justify-content:center;margin:14px 0}
+.upcoming-item{flex-wrap:wrap;row-gap:6px}
+.upcoming-item .uo{flex:1 0 100%;font-size:1.1rem}
+.upcoming-item .ud{margin-left:auto;font-weight:700}
+#asse-cal li strong{display:block;margin-bottom:4px}
+:is(#x#x,.adv-lieu){display:inline-block;margin-right:10px;padding:2px 10px;border-radius:99px;background:#cdb788!important;color:#07351f!important;font-size:.75rem;font-weight:700}
+:is(#x#x,.adv-lieu.ext){background:#fff!important;box-shadow:inset 0 0 0 1px #0f7a46}
+.post-item p.court{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:normal!important}
+.adv-suite{align-self:flex-start;min-height:44px;padding:0!important;background:none!important;border:0!important;color:inherit!important;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+html:root[data-look="clair"] body :is(#x#x,.adv-suite){background:none!important;color:#0f7a46!important}
+#jeux-root button.adv-jeu{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;text-transform:none;letter-spacing:0;padding:18px;border-radius:16px}
+.adv-jeu>*{pointer-events:none}
+.adv-jeu .ico{font-size:2rem}.adv-jeu b{font-size:1.4rem;text-transform:uppercase}
+.adv-jeu .go{margin-top:6px;padding:8px 22px;border-radius:99px;background:#cdb788;font-weight:700}
+#jeux-root .adv-jeu .go{color:#07351f!important}
+</style>
+<script>
+(function(){
+  // bouton pronostic sous le prochain match
+  var corps=document.getElementById('countdown-body');
+  if(corps){ var d=document.createElement('div'); d.id='adv-prono'; d.innerHTML='<a class="btn btn-gold" href="#communaute">Donner mon pronostic</a>'; corps.append(d); }
+
+  // articles repliés
+  function replier(){
+    document.querySelectorAll('#home-posts .post-item p, #post-list .post-item p').forEach(function(t){
+      if(t.dataset.vu || t.textContent.length<140) return;
+      t.dataset.vu=1; t.classList.add('court');
+      var b=t.parentNode.querySelector('.adv-suite');
+      if(!b){ b=document.createElement('button'); b.type='button'; b.className='adv-suite'; t.after(b); }
+      b.textContent='Lire la suite';
+    });
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.adv-suite'); if(!b) return;
+    var replie=b.previousElementSibling.classList.toggle('court');
+    b.textContent=replie?'Lire la suite':'Réduire';
+  });
+  ['home-posts','post-list'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) new MutationObserver(replier).observe(el,{childList:true});
+  });
+  replier();
+
+  // cartes de jeux
+  var jeux=document.getElementById('jeux-root'), icones={'Quiz ASSE':'🏆','Devine le joueur':'🕵️','Quiz des saisons':'📅'};
+  function cartes(){
+    jeux.querySelectorAll('button:not(.adv-jeu)').forEach(function(b){
+      var parts=b.textContent.split(' · '), titre=parts[0].trim();
+      if(!icones[titre] || parts.length<2) return;
+      var desc=parts.slice(1).join(' · ');
+      b.classList.add('adv-jeu'); b.textContent='';
+      [['span','ico',icones[titre]],['b','',titre],['span','',desc],['span','go','Jouer']].forEach(function(x){
+        var n=document.createElement(x[0]); n.className=x[1]; n.textContent=x[2]; b.append(n);
+      });
+    });
+  }
+  if(jeux){ new MutationObserver(cartes).observe(jeux,{childList:true,subtree:true}); cartes(); }
+})();
+</script>
 </body>
 </html>
