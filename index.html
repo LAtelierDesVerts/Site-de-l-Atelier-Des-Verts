@@ -1447,9 +1447,12 @@ html,body{overflow-x:clip}
   sb.auth.onAuthStateChange(function(e,session){ etat(session); });
   b.addEventListener('click',function(){
     if(user){ sb.auth.signOut({scope:'local'}); return; }
-    sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+location.pathname}})
-      .then(function(r){ if(r.error) m.textContent='Connexion impossible pour le moment.'; });
+    m.textContent='Ouverture de Google…';
+    location.assign(SUPABASE_URL.replace(/\/+$/,'')+'/auth/v1/authorize?provider=google&prompt=select_account&redirect_to='+encodeURIComponent(location.origin+location.pathname));
   });
+  // affiche la raison si la connexion est refusée au retour
+  var err=new URLSearchParams(location.search).get('error_description');
+  if(err) setTimeout(function(){ m.textContent='Connexion refusée : '+err; document.getElementById('settings').showModal(); },2500);
 })();
 </script>
 <script src="jeux.js"></script>
