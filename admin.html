@@ -294,7 +294,7 @@
         </div>
       </div>
     </div>
-  <div class="card"><h2></h2><p class="sub"></p><form id="pub-form"><label for="pub-titre">Titre</label><input id="pub-titre" type="text" required><label for="pub-img">Photos (facultatif, plusieurs possibles)</label><input id="pub-img" type="file" accept="image/*" multiple><label for="pub-desc">Description (facultatif)</label><textarea id="pub-desc" rows="4"></textarea><label for="pub-prix">Prix (facultatif)</label><input id="pub-prix" type="text"><label>Liens (facultatif)</label><div id="pub-liens"></div><button type="button" class="btn" id="pub-plus">+ Ajouter un lien</button><button type="submit" class="btn">Publier la pub</button><p id="pub-msg"></p></form><div class="list" id="pub-list"></div></div>
+  <div class="card"><h2></h2><p class="sub"></p><form id="pub-form"><label for="pub-titre">Titre</label><input id="pub-titre" type="text" required><label for="pub-img">Photos (facultatif, plusieurs possibles)</label><input id="pub-img" type="file" accept="image/*" multiple><label for="pub-desc">Description (facultatif)</label><textarea id="pub-desc" rows="4"></textarea><label for="pub-prix">Prix (facultatif)</label><input id="pub-prix" type="text"><label>Liens (facultatif)</label><div id="pub-liens"></div><button type="button" class="btn" id="pub-plus">+ Ajouter un lien</button><button type="submit" class="btn">Publier la pub</button><button type="button" class="btn" id="pub-annuler" hidden>Annuler la modification</button><p id="pub-msg"></p></form><div class="list" id="pub-list"></div></div>
 </main>
 </div>
 
@@ -514,11 +514,37 @@
   });
 
   // ---------- Boutique ----------
+  var pubs=[], edition=null;
+  function finEdition(){
+    edition=null; var f=document.getElementById('pub-form'); f.reset();
+    document.getElementById('pub-liens').textContent=''; ligneLien();
+    f.querySelector('[type=submit]').textContent='Publier la pub';
+    document.getElementById('pub-annuler').hidden=true;
+  }
+  function modifier(p){
+    finEdition(); edition=p;
+    document.getElementById('pub-titre').value=p.titre;
+    document.getElementById('pub-desc').value=p.description||'';
+    document.getElementById('pub-prix').value=p.prix||'';
+    var liens=(p.liens&&p.liens.length)?p.liens:[{nom:p.nom1,url:p.lien1},{nom:p.nom2,url:p.lien2}].filter(function(l){ return l.url; });
+    document.getElementById('pub-liens').textContent='';
+    liens.forEach(function(l){
+      ligneLien(); var d=document.getElementById('pub-liens').lastChild;
+      d.querySelector('.n').value=l.nom||''; d.querySelector('.u').value=l.url;
+    });
+    if(!liens.length) ligneLien();
+    var f=document.getElementById('pub-form');
+    f.querySelector('[type=submit]').textContent='Enregistrer les changements';
+    document.getElementById('pub-annuler').hidden=false;
+    setMsg('pub-msg','Sans nouvelle photo, les anciennes sont gardées.',true);
+    f.scrollIntoView();
+  }
   function loadPubs(){
     sb.from('pubs').select('*').order('created_at',{ascending:false}).then(function(res){
       var el=document.getElementById('pub-list');
       if(res.error){ el.textContent='Lance boutique.sql dans Supabase.'; return; }
-      el.innerHTML=res.data.map(function(p){ return '<div class="row"><div class="meta"><strong>'+esc(p.titre)+'</strong></div><button type="button" class="btn" data-id="'+p.id+'">Supprimer</button></div>'; }).join('');
+      pubs=res.data;
+      el.innerHTML=res.data.map(function(p){ return '<div class="row"><div class="meta"><strong>'+esc(p.titre)+'</strong></div><button type="button" class="btn" data-edit="'+p.id+'">Modifier</button><button type="button" class="btn" data-id="'+p.id+'">Supprimer</button></div>'; }).join('');
     });
   }
   function ligneLien(){
@@ -545,23 +571,33 @@
         return sb.storage.from('creations').getPublicUrl(path).data.publicUrl;
       });
     })).then(function(images){
-      return sb.from('pubs').insert({titre:v('titre'),description:v('desc'),prix:v('prix'),images:images,liens:liens});
+      var donnees={titre:v('titre'),description:v('desc'),prix:v('prix'),liens:liens};
+      // on vide les anciennes colonnes pour qu'un lien retiré ne revienne pas
+      donnees.lien1=donnees.nom1=donnees.lien2=donnees.nom2=null;
+      if(!edition){ donnees.images=images; return sb.from('pubs').insert(donnees); }
+      if(images.length){ donnees.images=images; donnees.image_url=null; }
+      return sb.from('pubs').update(donnees).eq('id',edition.id).select();
     }).then(function(r){
       if(r.error) throw r.error;
-      setMsg('pub-msg','Pub publiée.',true); e.target.reset();
-      document.getElementById('pub-liens').textContent=''; ligneLien(); loadPubs();
+      if(edition && !(r.data && r.data.length)) throw new Error('modification refusée, relance boutique.sql');
+      var texte=edition?'Pub modifiée.':'Pub publiée.';
+      finEdition(); setMsg('pub-msg',texte,true); loadPubs();
     }).catch(function(err){ setMsg('pub-msg','Échec ('+(err && err.message || 'erreur')+').',false); })
     .finally(function(){ btn.disabled=false; });
   });
   document.getElementById('pub-list').addEventListener('click',function(e){
+    var m=e.target.closest('button[data-edit]');
+    if(m){ var p=pubs.filter(function(x){ return String(x.id)===m.getAttribute('data-edit'); })[0]; if(p) modifier(p); return; }
     var b=e.target.closest('button[data-id]');
     if(!b) return;
     if(b.textContent!=='Confirmer'){ b.textContent='Confirmer'; return; }
     sb.from('pubs').delete().eq('id',b.getAttribute('data-id')).then(function(r){
       if(r.error) return setMsg('pub-msg','Suppression impossible.',false);
+      if(edition && String(edition.id)===b.getAttribute('data-id')) finEdition();
       loadPubs();
     });
   });
+  document.getElementById('pub-annuler').addEventListener('click',function(){ finEdition(); setMsg('pub-msg','',true); });
   loadPubs();
 
   // ---------- Pronostics ----------
