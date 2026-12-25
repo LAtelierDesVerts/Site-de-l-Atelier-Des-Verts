@@ -92,6 +92,7 @@
   .gate p.lede{color:var(--ink-soft); margin-bottom:22px; text-align:center}
   .loading{max-width:460px; margin:90px auto; text-align:center; padding:0 16px; color:var(--ink-soft)}
 </style>
+<style>#adm-tabs:not([hidden]){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}#adm-tabs button{min-width:0;padding-left:0!important;padding-right:0!important;font-size:11px!important}.pub-lien{display:grid;gap:6px;margin-bottom:14px}#pub-desc{width:100%;box-sizing:border-box;font:inherit}</style>
 </head>
 <body>
 
@@ -293,7 +294,8 @@
         </div>
       </div>
     </div>
-  </main>
+  <div class="card"><h2></h2><p class="sub"></p><form id="pub-form"><label for="pub-titre">Titre</label><input id="pub-titre" type="text" required><label for="pub-img">Photos (facultatif, plusieurs possibles)</label><input id="pub-img" type="file" accept="image/*" multiple><label for="pub-desc">Description (facultatif)</label><textarea id="pub-desc" rows="4"></textarea><label for="pub-prix">Prix (facultatif)</label><input id="pub-prix" type="text"><label>Liens (facultatif)</label><div id="pub-liens"></div><button type="button" class="btn" id="pub-plus">+ Ajouter un lien</button><button type="submit" class="btn">Publier la pub</button><p id="pub-msg"></p></form><div class="list" id="pub-list"></div></div>
+</main>
 </div>
 
 <script>
@@ -510,6 +512,57 @@
       loadNotifs();
     });
   });
+
+  // ---------- Boutique ----------
+  function loadPubs(){
+    sb.from('pubs').select('*').order('created_at',{ascending:false}).then(function(res){
+      var el=document.getElementById('pub-list');
+      if(res.error){ el.textContent='Lance boutique.sql dans Supabase.'; return; }
+      el.innerHTML=res.data.map(function(p){ return '<div class="row"><div class="meta"><strong>'+esc(p.titre)+'</strong></div><button type="button" class="btn" data-id="'+p.id+'">Supprimer</button></div>'; }).join('');
+    });
+  }
+  function ligneLien(){
+    var d=document.createElement('div'); d.className='pub-lien';
+    d.innerHTML='<input type="text" class="n" placeholder="Nom du site" aria-label="Nom du site"><input type="text" class="u" placeholder="https://…" aria-label="Lien">';
+    document.getElementById('pub-liens').appendChild(d);
+  }
+  document.getElementById('pub-plus').addEventListener('click',ligneLien);
+  ligneLien();
+  document.getElementById('pub-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=function(i){ return document.getElementById('pub-'+i).value.trim() || null; };
+    if(!v('titre')) return setMsg('pub-msg','Le titre est requis.',false);
+    var liens=Array.prototype.map.call(document.querySelectorAll('.pub-lien'),function(d){
+      return {nom:d.querySelector('.n').value.trim(), url:d.querySelector('.u').value.trim()};
+    }).filter(function(l){ return l.url; });
+    if(liens.some(function(l){ return l.url.indexOf('https://')!==0; })) return setMsg('pub-msg','Les liens doivent commencer par https://',false);
+    var files=Array.prototype.slice.call(document.getElementById('pub-img').files), btn=e.target.querySelector('[type=submit]');
+    btn.disabled=true; setMsg('pub-msg','Envoi en cours...',true);
+    Promise.all(files.map(function(file,i){
+      var path='pub-'+Date.now()+'-'+i+'.'+(file.name.split('.').pop()||'jpg').toLowerCase();
+      return sb.storage.from('creations').upload(path,file).then(function(up){
+        if(up.error) throw up.error;
+        return sb.storage.from('creations').getPublicUrl(path).data.publicUrl;
+      });
+    })).then(function(images){
+      return sb.from('pubs').insert({titre:v('titre'),description:v('desc'),prix:v('prix'),images:images,liens:liens});
+    }).then(function(r){
+      if(r.error) throw r.error;
+      setMsg('pub-msg','Pub publiée.',true); e.target.reset();
+      document.getElementById('pub-liens').textContent=''; ligneLien(); loadPubs();
+    }).catch(function(err){ setMsg('pub-msg','Échec ('+(err && err.message || 'erreur')+').',false); })
+    .finally(function(){ btn.disabled=false; });
+  });
+  document.getElementById('pub-list').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-id]');
+    if(!b) return;
+    if(b.textContent!=='Confirmer'){ b.textContent='Confirmer'; return; }
+    sb.from('pubs').delete().eq('id',b.getAttribute('data-id')).then(function(r){
+      if(r.error) return setMsg('pub-msg','Suppression impossible.',false);
+      loadPubs();
+    });
+  });
+  loadPubs();
 
   // ---------- Pronostics ----------
   function loadPronos(){
@@ -734,6 +787,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       ['nf-form','Envoyer un message','Épingle-le pour qu’il reste en haut du site. Il n’envoie pas d’alerte sur les téléphones.']]],
     ['Sondages','📊','Le Baromètre Vert','Pose une question à tes visiteurs.',[
       ['baro-msg','Créer un sondage','Écris une réponse par ligne.']]],
+    ['Boutique','🛍️','La boutique','Ajoute ou retire des publicités.',[
+      ['pub-form','Ajouter une pub','Seul le titre est obligatoire.']]],
     ['Jeux','🎮','Les jeux','Gère le contenu des jeux du site.',[
       ['jeux-admin','Contenu des jeux','']]]
   ];
