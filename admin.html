@@ -516,6 +516,15 @@
       if(res.error) return show('Erreur : ' + res.error.message);
       var m = res.data[0];
       if(!m) return show('Aucun match à venir : le vote est fermé.');
+      var sc = document.getElementById('pr-scores');
+      if(!sc){ sc = document.createElement('p'); sc.id = 'pr-scores'; el.after(sc); }
+      sb.from('pronos_scores').select('score_asse,score_adv').eq('match_id', String(m.id)).then(function(r){
+        if(r.error){ sc.textContent = 'Scores indisponibles : lance pronostic-score.sql dans Supabase.'; return; }
+        var t = {};
+        r.data.forEach(function(x){ var k = x.score_asse + ' - ' + x.score_adv; t[k] = (t[k] || 0) + 1; });
+        var l = Object.keys(t).sort(function(a,b){ return t[b] - t[a]; }).map(function(k){ return k + ' (' + t[k] + ')'; });
+        sc.textContent = 'Scores pronostiqués (ASSE - ' + m.opponent + ') : ' + (l.join(', ') || 'aucun pour le moment');
+      });
       Promise.all(['v','n','d'].map(function(c){
         return sb.from('pronos').select('id', {count:'exact', head:true}).eq('match_id', String(m.id)).eq('choice', c);
       })).then(function(r){

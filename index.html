@@ -1622,5 +1622,91 @@ html.adv-calme *{animation:none!important;transition:none!important;scroll-behav
   reglage('set-anim','adv-anim',[['','Animations : Oui'],['adv-calme','Animations : Non']]);
 })();
 </script>
+<style>
+#tuto{width:min(90vw,360px);border:2px solid #cdb67f;border-radius:18px;padding:22px;background:#0a3d27;color:#fff;text-align:center}
+#tuto::backdrop{background:rgba(0,0,0,.65)}
+#tuto h2{margin:6px 0;color:#fff}
+#tuto .ico{font-size:42px}
+#tuto small{color:#cdb67f}
+#tuto div.act{display:flex;gap:10px;margin-top:18px}
+#tuto button{flex:1;padding:12px;border-radius:99px;border:1px solid #cdb67f;background:transparent!important;color:#fff!important;font:inherit;cursor:pointer}
+#tuto button#tu-next{background:#cdb67f!important;color:#0a3d27!important;font-weight:700}
+</style>
+<dialog id="tuto" aria-labelledby="tu-title">
+  <small id="tu-num"></small><div class="ico" id="tu-ico" aria-hidden="true"></div>
+  <h2 id="tu-title"></h2><p id="tu-text"></p>
+  <div class="act"><button type="button" id="tu-skip">Passer</button><button type="button" id="tu-next">Suivant</button></div>
+</dialog>
+<script>
+(function(){
+  var etapes=[
+    ['👋','Bienvenue !','Découvre le site de L’Atelier Des Verts en quelques étapes.'],
+    ['🏠','Accueil','Retrouve le prochain match, les derniers visuels et les actus.'],
+    ['📊','L’ASSE','Consulte les résultats et le classement des Verts.'],
+    ['💬','Communauté','Donne ton pronostic et réponds aux sondages. Connecte-toi avec Google pour voter.'],
+    ['🎮','Jeux','Amuse-toi avec les jeux autour des Verts.'],
+    ['🔔','La cloche','En haut de l’écran : les messages du site.'],
+    ['⚙️','Les réglages','Connexion, taille du texte et affichage. Tu peux aussi y revoir ce tutoriel.']
+  ];
+  var $=function(id){return document.getElementById(id)}, d=$('tuto'), i=0;
+  function affiche(){
+    $('tu-num').textContent=(i+1)+' / '+etapes.length;
+    $('tu-ico').textContent=etapes[i][0]; $('tu-title').textContent=etapes[i][1]; $('tu-text').textContent=etapes[i][2];
+    $('tu-next').textContent=i===etapes.length-1?'Terminer':'Suivant';
+  }
+  function ouvre(){ i=0; affiche(); d.showModal(); }
+  function vu(){ try{localStorage.setItem('adv-tuto','1')}catch(e){} }
+  $('tu-next').onclick=function(){ if(i<etapes.length-1){ i++; affiche(); } else d.close(); };
+  $('tu-skip').onclick=function(){ d.close(); };
+  d.addEventListener('close',vu);
+  var reglages=$('settings');
+  if(reglages){
+    var b=document.createElement('button'); b.type='button'; b.textContent='Revoir le tutoriel';
+    b.onclick=function(){ reglages.close(); ouvre(); };
+    reglages.appendChild(b);
+  }
+  var deja=false; try{deja=localStorage.getItem('adv-tuto')==='1'}catch(e){}
+  if(!deja) setTimeout(function(){ if(!document.querySelector('dialog[open]')) ouvre(); },2800);
+})();
+</script>
+<script>
+(function(){
+  var ancre=document.getElementById('baro-root');
+  if(!ancre || !window.supabase || typeof SUPABASE_URL==='undefined') return;
+  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY), match=null, user=null;
+  var box=document.createElement('div'); box.hidden=true;
+  box.style.cssText='margin:18px 0;padding:18px;border:1px solid currentColor;border-radius:16px;text-align:center';
+  box.innerHTML='<h3>Ton score exact</h3><p id="sc-match"></p>'+
+    '<p><label>ASSE <input id="sc-a" type="number" inputmode="numeric" min="0" max="20" style="width:64px;font:inherit;padding:8px;text-align:center"></label> - '+
+    '<label><input id="sc-b" type="number" inputmode="numeric" min="0" max="20" style="width:64px;font:inherit;padding:8px;text-align:center"> <span id="sc-adv"></span></label></p>'+
+    '<button type="button" id="sc-ok" style="padding:10px 22px;border-radius:99px;border:1px solid currentColor;background:#0f7a46;color:#fff;font:inherit">Valider mon score</button><p id="sc-msg" role="status"></p>';
+  ancre.before(box);
+  var $=function(id){return document.getElementById(id)};
+  function dire(t){ $('sc-msg').textContent=t; }
+  function charger(){
+    sb.from('matches').select('*').gte('match_date',new Date().toISOString()).order('match_date',{ascending:true}).limit(1).then(function(r){
+      match=r.data&&r.data[0]; box.hidden=!match; if(!match) return;
+      $('sc-match').textContent=match.venue==='Extérieur'?match.opponent+' — ASSE':'ASSE — '+match.opponent;
+      $('sc-adv').textContent=match.opponent;
+      $('sc-a').value=$('sc-b').value=''; dire(user?'':'Connecte-toi avec Google (⚙️) pour valider.');
+      if(user) sb.from('pronos_scores').select('*').eq('match_id',String(match.id)).eq('voter',user.id).then(function(p){
+        var x=p.data&&p.data[0];
+        if(x){ $('sc-a').value=x.score_asse; $('sc-b').value=x.score_adv; dire('Ton pronostic est enregistré. Tu peux le changer avant le match.'); }
+      });
+    });
+  }
+  $('sc-ok').onclick=function(){
+    if(!user) return dire('Connecte-toi avec Google (⚙️) pour valider.');
+    var a=$('sc-a').value, b=$('sc-b').value;
+    if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||a>20||b>20) return dire('Écris les deux scores (de 0 à 20).');
+    if(new Date(match.match_date)<=new Date()) return dire('Le match a commencé : les pronostics sont fermés.');
+    sb.from('pronos_scores').upsert({match_id:String(match.id),voter:user.id,score_asse:+a,score_adv:+b},{onConflict:'match_id,voter'}).then(function(r){
+      dire(r.error?'Enregistrement impossible pour le moment.':'Pronostic enregistré : '+a+' - '+b);
+    });
+  };
+  sb.auth.onAuthStateChange(function(e,session){ user=session&&session.user; setTimeout(charger,0); });
+  charger();
+})();
+</script>
 </body>
 </html>
