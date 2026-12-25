@@ -1623,50 +1623,73 @@ html.adv-calme *{animation:none!important;transition:none!important;scroll-behav
 })();
 </script>
 <style>
-#tuto{width:min(90vw,360px);border:2px solid #cdb67f;border-radius:18px;padding:22px;background:#0a3d27;color:#fff;text-align:center}
-#tuto::backdrop{background:rgba(0,0,0,.65)}
-#tuto h2{margin:6px 0;color:#fff}
-#tuto .ico{font-size:42px}
-#tuto small{color:#cdb67f}
-#tuto div.act{display:flex;gap:10px;margin-top:18px}
-#tuto button{flex:1;padding:12px;border-radius:99px;border:1px solid #cdb67f;background:transparent!important;color:#fff!important;font:inherit;cursor:pointer}
-#tuto button#tu-next{background:#cdb67f!important;color:#0a3d27!important;font-weight:700}
+#tuto{width:calc(100% - 24px);max-width:420px;margin:auto auto 14px;border:0;border-radius:22px;padding:22px;background:#0f7a46;color:#fff;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);outline:0}
+#tuto::backdrop{background:rgba(0,20,10,.45)}
+#tuto h2{margin:0 0 8px;color:#fff}
+#tuto p{margin:0;min-height:3em;color:#fff;white-space:pre-line;line-height:1.7}
+#tuto .pts{display:flex;justify-content:center;gap:7px;margin:16px 0}
+#tuto .pts i{width:8px;height:8px;border-radius:9px;background:#0a3d27}
+#tuto .pts i.on{width:22px;background:#e3cf98}
+#tuto .act{display:flex;gap:10px}
+#tuto button{flex:1;padding:14px;border:0;border-radius:99px;font:700 16px sans-serif;cursor:pointer}
+#tuto #tu-skip{background:#0a3d27!important;color:#fff!important}
+#tuto #tu-next{background:#e3cf98!important;color:#0a3d27!important}
 </style>
 <dialog id="tuto" aria-labelledby="tu-title">
-  <small id="tu-num"></small><div class="ico" id="tu-ico" aria-hidden="true"></div>
-  <h2 id="tu-title"></h2><p id="tu-text"></p>
+  <h2 id="tu-title" tabindex="-1" autofocus></h2><p id="tu-text"></p>
+  <div class="pts" id="tu-pts" aria-hidden="true"></div>
   <div class="act"><button type="button" id="tu-skip">Passer</button><button type="button" id="tu-next">Suivant</button></div>
 </dialog>
 <script>
 (function(){
+  // [titre, explication, onglet à montrer]
   var etapes=[
-    ['👋','Bienvenue !','Découvre le site de L’Atelier Des Verts en quelques étapes.'],
-    ['🏠','Accueil','Retrouve le prochain match, les derniers visuels et les actus.'],
-    ['📊','L’ASSE','Consulte les résultats et le classement des Verts.'],
-    ['💬','Communauté','Donne ton pronostic et réponds aux sondages. Connecte-toi avec Google pour voter.'],
-    ['🎮','Jeux','Amuse-toi avec les jeux autour des Verts.'],
-    ['🔔','La cloche','En haut de l’écran : les messages du site.'],
-    ['⚙️','Les réglages','Connexion, taille du texte et affichage. Tu peux aussi y revoir ce tutoriel.']
+    ['Bienvenue 👋','Voici toutes les fonctions du site.','Accueil'],
+    ['🏠 Accueil','Le prochain match, les derniers visuels et les dernières actus.','Accueil'],
+    ['🖼️ Visuels','Tous les visuels. Touche une image pour l’agrandir et la télécharger.','#creations'],
+    ['📰 Actus','Toutes les publications du site.','#actu'],
+    ['📊 L’ASSE','Le calendrier, les statistiques et les résultats.','L’ASSE'],
+    ['💬 Pronostics','Choisis victoire, nul ou défaite, puis donne ton score exact avant le match. Connexion Google nécessaire.','Communauté'],
+    ['💚 Baromètre Vert','Réponds aux sondages, plus bas dans Communauté.','Communauté'],
+    ['🎮 Jeux','Les jeux autour des Verts.','Jeux'],
+    ['ℹ️ À propos','Découvre le projet L’Atelier Des Verts.','À propos'],
+    ['✉️ Contact','Envoie une idée ou une question, par email ou Facebook.','#contact'],
+    ['🔔 La cloche','En haut du site : les messages publiés pour les supporters.','Accueil'],
+    ['⚙️ Paramètres','Connexion : se connecter avec Google ou se déconnecter\nNotifications : les activer\nTexte : normal, grand ou très grand\nAnimations : oui ou non\nApparence : changer les couleurs du site','Accueil'],
+    ['⚙️ Paramètres (suite)','Écran d’accueil : ajouter le site comme une appli\nPartager le site\nActualiser la page\nRevoir le tutoriel','Accueil']
   ];
   var $=function(id){return document.getElementById(id)}, d=$('tuto'), i=0;
+  function vu(){
+    try{localStorage.setItem('adv-tuto','1')}catch(e){}
+    document.cookie='adv-tuto=1; max-age=31536000; path=/; SameSite=Lax';
+  }
+  function deja(){
+    try{ if(localStorage.getItem('adv-tuto')==='1') return true; }catch(e){}
+    return document.cookie.indexOf('adv-tuto=1')>-1;
+  }
+  function onglet(nom){
+    if(nom.charAt(0)==='#'){ location.hash=nom; return; }
+    var liens=document.querySelectorAll('nav.primary a, nav.primary button');
+    for(var k=0;k<liens.length;k++) if(liens[k].textContent.trim()===nom){ liens[k].click(); return; }
+  }
   function affiche(){
-    $('tu-num').textContent=(i+1)+' / '+etapes.length;
-    $('tu-ico').textContent=etapes[i][0]; $('tu-title').textContent=etapes[i][1]; $('tu-text').textContent=etapes[i][2];
+    var e=etapes[i];
+    $('tu-title').textContent=e[0]; $('tu-text').textContent=e[1]; onglet(e[2]);
+    $('tu-pts').innerHTML=etapes.map(function(x,k){return '<i'+(k===i?' class="on"':'')+'></i>'}).join('');
     $('tu-next').textContent=i===etapes.length-1?'Terminer':'Suivant';
   }
-  function ouvre(){ i=0; affiche(); d.showModal(); }
-  function vu(){ try{localStorage.setItem('adv-tuto','1')}catch(e){} }
+  // noté comme vu dès l'ouverture : il ne revient pas si on recharge au milieu
+  function ouvre(){ i=0; vu(); affiche(); d.showModal(); }
   $('tu-next').onclick=function(){ if(i<etapes.length-1){ i++; affiche(); } else d.close(); };
   $('tu-skip').onclick=function(){ d.close(); };
-  d.addEventListener('close',vu);
+  d.addEventListener('close',function(){ onglet('Accueil'); });
   var reglages=$('settings');
   if(reglages){
     var b=document.createElement('button'); b.type='button'; b.textContent='Revoir le tutoriel';
     b.onclick=function(){ reglages.close(); ouvre(); };
     reglages.appendChild(b);
   }
-  var deja=false; try{deja=localStorage.getItem('adv-tuto')==='1'}catch(e){}
-  if(!deja) setTimeout(function(){ if(!document.querySelector('dialog[open]')) ouvre(); },2800);
+  if(!deja()) setTimeout(function(){ if(!document.querySelector('dialog[open]')) ouvre(); },2800);
 })();
 </script>
 <script>
@@ -1675,19 +1698,19 @@ html.adv-calme *{animation:none!important;transition:none!important;scroll-behav
   if(!ancre || !window.supabase || typeof SUPABASE_URL==='undefined') return;
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY), match=null, user=null;
   var box=document.createElement('div'); box.hidden=true;
-  box.style.cssText='margin:18px 0;padding:18px;border:1px solid currentColor;border-radius:16px;text-align:center';
-  box.innerHTML='<h3>Ton score exact</h3><p id="sc-match"></p>'+
-    '<p><label>ASSE <input id="sc-a" type="number" inputmode="numeric" min="0" max="20" style="width:64px;font:inherit;padding:8px;text-align:center"></label> - '+
-    '<label><input id="sc-b" type="number" inputmode="numeric" min="0" max="20" style="width:64px;font:inherit;padding:8px;text-align:center"> <span id="sc-adv"></span></label></p>'+
-    '<button type="button" id="sc-ok" style="padding:10px 22px;border-radius:99px;border:1px solid currentColor;background:#0f7a46;color:#fff;font:inherit">Valider mon score</button><p id="sc-msg" role="status"></p>';
+  box.className='box'; box.id='score-box';
+  box.innerHTML='<h3>Ton score exact</h3><p id="sc-match"></p><div class="sc-grille">'+
+    '<label><span>ASSE</span><input id="sc-a" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label><b>-</b>'+
+    '<label><span id="sc-adv"></span><input id="sc-b" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>'+
+    '<button type="button" id="sc-ok">Valider mon score</button><p id="sc-msg" role="status"></p>';
   ancre.before(box);
   var $=function(id){return document.getElementById(id)};
   function dire(t){ $('sc-msg').textContent=t; }
   function charger(){
     sb.from('matches').select('*').gte('match_date',new Date().toISOString()).order('match_date',{ascending:true}).limit(1).then(function(r){
-      match=r.data&&r.data[0]; box.hidden=!match; if(!match) return;
+      match=r.data&&r.data[0]; box.hidden=!match; var aide=document.querySelector('[data-page="communaute"] .adv-p'); if(aide) aide.hidden=!!match; if(!match) return;
       $('sc-match').textContent=match.venue==='Extérieur'?match.opponent+' — ASSE':'ASSE — '+match.opponent;
-      $('sc-adv').textContent=match.opponent;
+      $('sc-adv').textContent=match.opponent; box.classList.toggle('dehors',match.venue==='Extérieur');
       $('sc-a').value=$('sc-b').value=''; dire(user?'':'Connecte-toi avec Google (⚙️) pour valider.');
       if(user) sb.from('pronos_scores').select('*').eq('match_id',String(match.id)).eq('voter',user.id).then(function(p){
         var x=p.data&&p.data[0];
@@ -1701,12 +1724,27 @@ html.adv-calme *{animation:none!important;transition:none!important;scroll-behav
     if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||a>20||b>20) return dire('Écris les deux scores (de 0 à 20).');
     if(new Date(match.match_date)<=new Date()) return dire('Le match a commencé : les pronostics sont fermés.');
     sb.from('pronos_scores').upsert({match_id:String(match.id),voter:user.id,score_asse:+a,score_adv:+b},{onConflict:'match_id,voter'}).then(function(r){
-      dire(r.error?'Enregistrement impossible pour le moment.':'Pronostic enregistré : '+a+' - '+b);
+      dire(r.error?'Enregistrement impossible pour le moment.':'Pronostic enregistré : '+(match.venue==='Extérieur'?b+' - '+a:a+' - '+b));
     });
   };
   sb.auth.onAuthStateChange(function(e,session){ user=session&&session.user; setTimeout(charger,0); });
   charger();
 })();
 </script>
+<style>
+#score-box{margin-top:24px;padding:32px 20px;text-align:center;background:#138a4e!important;color:#fff!important;border:0!important;border-radius:22px}
+#score-box h3,#score-box p,#score-box span,#score-box b{color:#fff!important}
+#score-box h3{margin:0 0 4px}
+#score-box.dehors .sc-grille label:first-child{order:3}
+#score-box.dehors .sc-grille b{order:2}
+#score-box.dehors .sc-grille label:last-child{order:1}
+#score-box .sc-grille{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;margin:28px 0}
+#score-box label{display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700}
+#score-box b{padding-bottom:20px;font-size:24px}
+#score-box input{width:88px!important;height:72px;background:#0a3d27!important;color:#fff!important;border:0!important;outline:0!important;border-radius:18px;text-align:center;font:700 42px 'Barlow Condensed',sans-serif;padding:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#score-box input:focus{box-shadow:0 0 0 3px #e3cf98!important}
+#score-box #sc-ok{width:100%;padding:15px;border:0;border-radius:99px;background:#e3cf98!important;color:#0a3d27!important;font:700 17px sans-serif;cursor:pointer}
+#score-box #sc-msg{margin:18px 0 0;font-size:.95rem}
+</style>
 </body>
 </html>
