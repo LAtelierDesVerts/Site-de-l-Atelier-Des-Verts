@@ -1661,7 +1661,7 @@ html.adv-calme *{animation:none!important;transition:none!important;scroll-behav
     ['✉️ Contact','Envoie une idée ou une question, par email ou Facebook.','#contact'],
     ['🔔 La cloche','En haut du site : les messages publiés pour les supporters.','Accueil'],
     ['⚙️ Paramètres','Connexion : se connecter avec Google ou se déconnecter\nNotifications : les activer\nTexte : normal, grand ou très grand\nAnimations : oui ou non\nApparence : changer les couleurs du site','Accueil'],
-    ['⚙️ Paramètres (suite)','Écran d’accueil : ajouter le site comme une appli\nPartager le site\nActualiser la page\nRevoir le tutoriel','Accueil']
+    ['⚙️ Paramètres (suite)','Écran d’accueil : ajouter le site comme une appli\nPartager le site\nActualiser la page','Accueil']
   ];
   var $=function(id){return document.getElementById(id)}, d=$('tuto'), i=0;
   function vu(){
@@ -1768,6 +1768,18 @@ nav.primary{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))
 </style>
 <script>
 (function(){
+  // enlève le détour par Google et le code de suivi
+  function lienDirect(u){
+    try{
+      var x=new URL(u);
+      if(/(^|\.)google\.[a-z.]+$/.test(x.hostname) && x.pathname==='/url'){
+        var cible=x.searchParams.get('q')||x.searchParams.get('url');
+        if(cible && cible.indexOf('https://')===0) x=new URL(cible);
+      }
+      x.searchParams.delete('srsltid');
+      return x.href;
+    }catch(e){ return u; }
+  }
   var liste=document.getElementById('boutique-liste');
   if(!liste || !window.supabase || typeof SUPABASE_URL==='undefined') return;
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -1792,7 +1804,7 @@ nav.primary{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))
       }
       liens.forEach(function(l){
         if(!l.url || l.url.indexOf('https://')!==0) return;
-        var a=el('a',l.nom?'Voir sur '+l.nom:'Voir l’article'); a.href=l.url; a.target='_blank'; a.rel='noopener'; c.appendChild(a);
+        var a=el('a',l.nom?'Voir sur '+l.nom:'Voir l’article'); a.href=lienDirect(l.url); a.target='_blank'; a.rel='noopener'; c.appendChild(a);
       });
       liste.appendChild(c);
     });
