@@ -132,6 +132,10 @@
 <div id="dash" hidden>
   <main class="wrap">
     <div class="card" style="margin-bottom:16px">
+      <h2>Visiteurs du site</h2>
+      <p id="vis-msg" role="status">Chargement…</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
       <h2>Score de fin de match</h2>
       <p class="sub">Indique le score puis Enregistrer. La saisie s’ouvre au coup d’envoi.</p>
       <p class="msg" id="rs-msg"></p>
@@ -774,6 +778,15 @@
     loadNotifs();
     loadResults();
     loadPronos();
+    loadVisites();
+  }
+  function loadVisites(){
+    var m=document.getElementById('vis-msg');
+    sb.rpc('stats_visites').then(function(res){
+      var d=res.data && res.data[0];
+      m.textContent = res.error || !d ? 'Compteur pas encore activé.' :
+        "Aujourd'hui : "+d.aujourdhui+' · 7 jours : '+d.sept_jours+' · 30 jours : '+d.trente_jours+' · Total : '+d.total;
+    });
   }
   function showGate(){
     document.getElementById('gate').hidden = false;

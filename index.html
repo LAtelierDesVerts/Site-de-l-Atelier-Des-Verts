@@ -1886,5 +1886,19 @@ html:root[data-look="fonce"] body #plus-menu{background:#10261b}
 html:root:not([data-look="clair"]) body :is(#x#x,.standing-card) .cal-label{background:#0b5e37!important;color:#fff!important}
 html:root:not([data-look="clair"]):not([data-look="fonce"]) body :is(#x#x,.copy-btn){background:#0b3d28!important;color:#fff!important;border:2px solid #cdb788!important}
 </style>
+<script>
+/* compte un visiteur par jour, avec un numéro au hasard (aucune donnée personnelle) */
+(function(){
+  try{
+    if(typeof SUPABASE_URL==='undefined' || !crypto.randomUUID) return;
+    var jour=new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Paris'});
+    if(localStorage.getItem('adv-vu')===jour) return;
+    var id=localStorage.getItem('adv-visiteur');
+    if(!id){ id=crypto.randomUUID(); localStorage.setItem('adv-visiteur',id); }
+    fetch(SUPABASE_URL+'/rest/v1/visites',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({visiteur:id})})
+      .then(function(r){ if(r.ok || r.status===409) localStorage.setItem('adv-vu',jour); }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
