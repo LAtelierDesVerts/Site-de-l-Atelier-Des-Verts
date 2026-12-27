@@ -647,6 +647,17 @@ html,body{overflow-x:clip}
 @media(max-width:760px){.hero-crest{width:120px;order:-1}}
 </style>
 <script>try{var l=localStorage.getItem('adv-look');if(l)document.documentElement.setAttribute('data-look',l);}catch(e){}</script>
+<style>
+/* style du prochain match dès le premier affichage (plus de billet au chargement) */
+.cal-card.countdown-card{background:#0f4c32!important;border:0!important}
+.countdown-card :is(.cal-label,h3,.cd-meta,.empty-hint,.upcoming-list,.uo,.ud){color:#fff!important}
+.countdown-card #countdown-body,.countdown-card .cd-timer{border:0!important}
+.countdown-card .cd-timer{background:none!important}
+.countdown-card .cd-timer::before,.countdown-card .cd-timer::after{display:none!important}
+.home-match :is(#countdown-body h3,#countdown-body .cal-label,.cd-meta){text-align:center}
+#countdown-empty{animation:adv-tard .3s 4s both}
+@keyframes adv-tard{from{opacity:0}to{opacity:1}}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""><strong>L’ATELIER DES VERTS</strong><i></i></div>
@@ -669,6 +680,28 @@ html,body{overflow-x:clip}
 </header>
 <div id="notif-pinned" hidden></div>
 
+<section id="accueil" class="hero" data-page="accueil">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow">Supporter passionné · AS Saint-Étienne</span>
+      <h1>Bienvenue dans<br><em>L'Atelier Des Verts.</em></h1>
+      <p class="lede">Affiches, visuels et actualité de l’AS Saint-Étienne, par un supporter indépendant.</p>
+      <div class="cta-row">
+<a class="btn btn-gold" href="#creations">Découvrir les créations</a>
+<a class="btn btn-ghost" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener"><img class="x-logo" src="data:image/png;base64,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" alt="" width="22" height="22"> Suivre sur Facebook</a>
+<a class="btn btn-ghost" href="https://x.com/AtelierDesVerts" target="_blank" rel="noopener"><img class="x-logo" src="data:image/png;base64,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" alt="" width="22" height="22"> Suivre sur X</a>
+<button type="button" id="a2hs-btn" class="btn btn-ghost">📲 Ajouter à l’écran d’accueil</button>
+      </div>
+    </div>
+    <img class="hero-crest" src="logo.png" alt="">
+  </div>
+  <div class="chant-strip">
+    <div class="chant-track">
+      <div class="chant"><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span></div>
+      <div class="chant" aria-hidden="true"><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span></div>
+    </div>
+  </div>
+</section>
 <section class="home-match" data-page="accueil">
   <div class="wrap">
       <div class="cal-card countdown-card" id="countdown-card">
@@ -686,27 +719,6 @@ html,body{overflow-x:clip}
         </div>
         <div class="upcoming-list" id="upcoming-list"></div>
       </div>
-  </div>
-</section>
-<section id="accueil" class="hero" data-page="accueil">
-  <div class="wrap">
-    <div class="hero-copy">
-      <span class="eyebrow">Supporter passionné · AS Saint-Étienne</span>
-      <h1>Bienvenue dans<br><em>L'Atelier Des Verts.</em></h1>
-      <p class="lede">Affiches, visuels et actualité de l’AS Saint-Étienne, par un supporter indépendant.</p>
-      <div class="cta-row">
-<a class="btn btn-gold" href="#creations">Découvrir les créations</a>
-<a class="btn btn-ghost" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Suivre sur Facebook</a>
-<button type="button" id="a2hs-btn" class="btn btn-ghost">📲 Ajouter à l’écran d’accueil</button>
-      </div>
-    </div>
-    <img class="hero-crest" src="logo.png" alt="">
-  </div>
-  <div class="chant-strip">
-    <div class="chant-track">
-      <div class="chant"><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span></div>
-      <div class="chant" aria-hidden="true"><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span><span>Allez les Verts</span><span>#TeamASSE</span><span>#LAtelierDesVerts</span></div>
-    </div>
   </div>
 </section>
 
@@ -875,7 +887,7 @@ html,body{overflow-x:clip}
       <p class="empty-hint" id="post-empty">Les prochaines publications apparaîtront ici.</p>
     </div>
     <div class="feed-cta">
-      <a class="btn btn-gold" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Voir l'actu en direct sur Facebook</a>
+      <a class="btn btn-gold" href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener"><img class="x-logo" src="data:image/png;base64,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" alt="" width="22" height="22"> Voir l'actu en direct sur Facebook</a>
       <p>Les publications sont mises à jour directement sur la page.</p>
     </div>
   </div>
@@ -925,7 +937,8 @@ html,body{overflow-x:clip}
       <img src="logo.png" alt="">
       <span>L'Atelier Des Verts</span>
     </div>
-    <p class="adv-links"><a href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener">Facebook</a><a href="#contact">Contact</a><a href="#creations">Créations</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d’utilisation</a></p>
+    <p class="adv-links"><a href="https://facebook.com/latelierdesvertsofficielle" target="_blank" rel="noopener"><img class="x-logo" src="data:image/png;base64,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" alt="" width="22" height="22"> Facebook</a><a href="#contact">Contact</a><a href="#creations">Créations</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d’utilisation</a></p>
+<a href="https://x.com/AtelierDesVerts" target="_blank" rel="noopener"><img class="x-logo" src="data:image/png;base64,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" alt="" width="22" height="22"> X (Twitter)</a>
 <p>Projet de supporter indépendant, non affilié officiellement à l’AS Saint-Étienne.</p>
   </div>
 </footer>
@@ -1856,6 +1869,22 @@ header.site .topbar > .brand{gap:12px}
 header.site .crest-name{letter-spacing:.04em!important;font-size:.92rem!important}
 header.site .crest-sub{display:block;margin-top:3px}
 header.site .topbar > #plus{flex:0 0 28px;min-width:28px;width:28px;font-size:22px;margin-left:8px}
+</style>
+<style>.x-logo{display:inline-block!important;width:22px!important;height:22px!important;border-radius:5px;vertical-align:middle;margin-right:4px}</style>
+<style>
+/* couleurs rafraîchies des thèmes Blanc et Foncé */
+html:root[data-look="clair"] body :is(#x#x,#accueil) h1 :is(span,em){color:#0f7a46!important}
+html:root[data-look="clair"] body :is(#x#x,#accueil) :is(a,button).btn-ghost, html:root[data-look="clair"] body :is(#x#x,#accueil) :is(a,button):not(.btn-gold):not(:first-of-type){background:#fff!important;border:2px solid #0f7a46!important;color:#07351f!important}
+html:root[data-look="clair"] body :is(#x#x,.countdown-card),html:root[data-look="clair"] body .cal-card.countdown-card{background:#e8f4ed!important;border:2px solid #0f7a46!important}
+html:root[data-look="clair"] body :is(#x#x,#countdown-card) :is(.cal-label,h3,.cd-num){color:#0f7a46!important}
+html:root[data-look="fonce"] body :is(#x#x,#countdown-card),html:root[data-look="fonce"] body .cal-card.countdown-card{background:#10261b!important;border:1px solid #2c5a41!important}
+html:root[data-look="fonce"] body :is(#x#x,#countdown-card) .cal-label{color:#e3d3a8!important}
+html:root[data-look="fonce"] body #plus-menu{background:#10261b}
+</style>
+<style>
+/* derniers textes peu lisibles */
+html:root:not([data-look="clair"]) body :is(#x#x,.standing-card) .cal-label{background:#0b5e37!important;color:#fff!important}
+html:root:not([data-look="clair"]):not([data-look="fonce"]) body :is(#x#x,.copy-btn){background:#0b3d28!important;color:#fff!important;border:2px solid #cdb788!important}
 </style>
 </body>
 </html>
