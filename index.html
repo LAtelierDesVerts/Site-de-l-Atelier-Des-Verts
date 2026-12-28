@@ -1127,7 +1127,7 @@ html,body{overflow-x:clip}
       var hours = Math.floor((diff % 86400000) / 3600000);
       var mins = Math.floor((diff % 3600000) / 60000);
       var secs = Math.floor((diff % 60000) / 1000);
-      el.d.textContent = String(days).padStart(2,'0');
+      el.d.textContent = String(days);
       el.h.textContent = String(hours).padStart(2,'0');
       el.m.textContent = String(mins).padStart(2,'0');
       el.s.textContent = String(secs).padStart(2,'0');
@@ -1153,10 +1153,14 @@ html,body{overflow-x:clip}
     bodyEl.hidden = false;
     var next = rows[0];
     var venueLabel = next.venue === 'Extérieur' ? 'Extérieur' : 'Domicile';
-    document.getElementById('cd-opponent').textContent =
-      (next.venue === 'Extérieur' ? (next.opponent + ' — ASSE') : ('ASSE — ' + next.opponent));
-    document.getElementById('cd-meta').textContent =
-      venueLabel + ' · ' + (next.competition || 'Ligue 2 BKT') + ' · ' + fmtMatchDate(next.match_date);
+    var clubs = ['AS Saint-Étienne', next.opponent];
+    if(venueLabel === 'Extérieur') clubs.reverse();
+    document.getElementById('cd-opponent').innerHTML =
+      clubs.map(function(c){ return '<span' + (c === 'AS Saint-Étienne' ? ' class="nous"' : '') + '>' + esc(c) + '</span>'; }).join('');
+    // grand repère en fond : L2 pour le championnat, CDF pour la coupe
+    document.getElementById('countdown-card').setAttribute('data-repere', /coupe/i.test(next.competition || '') ? 'CDF' : 'L2');
+    var quand = fmtMatchDate(next.match_date).replace(' · ', ' à ');
+    document.getElementById('cd-meta').textContent = quand.charAt(0).toUpperCase() + quand.slice(1);
     startCountdown(next.match_date);
 
     var btn = document.getElementById('upcoming-all');
@@ -2405,6 +2409,27 @@ html:root body header.site :is(#x#x#x#x#x#x#x#x,.topbar) > nav.primary a{flex:0 
 html:root body header.site :is(#x#x#x#x#x#x#x#x,.topbar) > nav.primary a svg{display:none!important}
 html:root body header.site :is(#x#x#x#x#x#x#x#x,.topbar) > nav.primary a[aria-current="page"]{color:#e3c98f!important;font-weight:700!important;background:linear-gradient(#cdb788,#cdb788) center bottom 3px/18px 2px no-repeat!important}
 html:root[data-look="clair"] body header.site :is(#x#x#x#x#x#x#x#x,.topbar) > nav.primary a:not([aria-current]){color:rgba(255,255,255,.72)!important}
+</style>
+<style>
+/* Prochain match : grand titre */
+html:root body #countdown-card#countdown-card#countdown-card{position:relative;isolation:isolate;overflow:hidden;background:#0f4c32!important;border:1px solid rgba(201,173,110,.45)!important;border-radius:22px!important;padding:18px 16px!important;box-shadow:none!important;text-align:left;color:#fff}
+html:root body #countdown-card#countdown-card#countdown-card::before{content:attr(data-repere);position:absolute;z-index:-1;right:-6px;top:-18px;font:800 9rem/1 'Archivo',system-ui,sans-serif;color:rgba(255,255,255,.06);pointer-events:none}
+html:root body #countdown-card#countdown-card#countdown-card :is(.cal-label,h3 span,.cd-meta,.cd-num,.cd-u,.uo,.ud,.btn,button){font-family:'Archivo',system-ui,sans-serif!important;font-style:normal!important}
+html:root body #countdown-card#countdown-card#countdown-card :is(.cd-meta,.empty-hint,.uo,.ud){color:#fff!important}
+html:root body #countdown-card#countdown-card#countdown-card .cal-label{display:none}
+html:root body #countdown-card#countdown-card#countdown-card:has(#countdown-body[hidden]) .cal-label{display:block;background:none!important;margin:0 0 8px;padding:0;font-size:.85rem;text-transform:none;letter-spacing:0;color:#e3d3aa!important}
+html:root body #countdown-card#countdown-card#countdown-card #countdown-body:not([hidden]){display:flex;flex-direction:column}
+html:root body #countdown-card#countdown-card#countdown-card .cd-meta{order:1;margin:0 0 8px;padding:0;text-align:left;font-size:.9rem;font-weight:400;letter-spacing:0;text-transform:none;opacity:.85}
+html:root body #countdown-card#countdown-card#countdown-card h3{order:2;display:block;margin:0;padding:0;text-align:left;text-transform:none;letter-spacing:0}
+html:root body #countdown-card#countdown-card#countdown-card h3 span{display:block;font-size:clamp(1.5rem,8vw,2.4rem);font-weight:800;line-height:1.15;color:#fff}
+html:root body #countdown-card#countdown-card#countdown-card h3 span.nous{color:#cdb788!important}
+html:root body #countdown-card#countdown-card#countdown-card h3 em{display:none}
+html:root body #countdown-card#countdown-card#countdown-card .cd-timer{order:3;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px 18px;margin:14px 0 0;padding:14px 0 0;background:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.14)!important;border-radius:0}
+html:root body #countdown-card#countdown-card#countdown-card .cd-unit{display:flex;flex-direction:row;align-items:baseline;gap:4px;min-width:0;padding:0;background:none;border:0}
+html:root body #countdown-card#countdown-card#countdown-card .cd-num{display:inline;padding:0;background:none;font-size:2rem;font-weight:700;line-height:1;color:#fff!important;font-variant-numeric:tabular-nums}
+html:root body #countdown-card#countdown-card#countdown-card .cd-u{margin:0;font-size:.8rem;font-weight:600;letter-spacing:0;text-transform:none;color:#cfe0d5!important}
+html:root body #countdown-card#countdown-card#countdown-card #adv-prono{order:4;margin:16px 0 0;justify-content:stretch}
+html:root body #countdown-card#countdown-card#countdown-card #adv-prono .btn{width:100%;justify-content:center;min-height:46px;border:0!important;border-radius:14px;background:#cdb788!important;color:#07351f!important;font-size:.95rem;font-weight:700;letter-spacing:0;text-transform:none}
 </style>
 </body>
 </html>
