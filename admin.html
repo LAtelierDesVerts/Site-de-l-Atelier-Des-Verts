@@ -92,7 +92,7 @@
   .gate p.lede{color:var(--ink-soft); margin-bottom:22px; text-align:center}
   .loading{max-width:460px; margin:90px auto; text-align:center; padding:0 16px; color:var(--ink-soft)}
 </style>
-<style>#adm-tabs:not([hidden]){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}#adm-tabs button{min-width:0;padding-left:0!important;padding-right:0!important;font-size:11px!important}.pub-lien{display:grid;gap:6px;margin-bottom:14px}#pub-desc{width:100%;box-sizing:border-box;font:inherit}</style>
+<style>#adm-tabs:not([hidden]){display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}#adm-tabs button{min-width:0;padding-left:0!important;padding-right:0!important;font-size:10px!important}.pub-lien{display:grid;gap:6px;margin-bottom:14px}#pub-desc{width:100%;box-sizing:border-box;font:inherit}</style>
 </head>
 <body>
 
@@ -298,6 +298,25 @@
         </div>
       </div>
     </div>
+  <div class="card" style="margin-bottom:16px">
+    <h2>Effectif ASSE</h2>
+    <p class="sub">La liste des joueurs utilisée par « Mon 11 Vert » et « Le Joueur du Peuple ». Ajoute, corrige ou retire un joueur à tout moment.</p>
+    <form id="eff-form">
+      <div class="field"><label for="eff-name">Nom du joueur</label><input type="text" id="eff-name" required></div>
+      <div class="field"><label for="eff-pos">Poste</label>
+        <select id="eff-pos">
+          <option value="GB">Gardien</option>
+          <option value="DEF">Défenseur</option>
+          <option value="MIL">Milieu</option>
+          <option value="ATT">Attaquant</option>
+        </select>
+      </div>
+      <div class="field"><label for="eff-num">Numéro (facultatif)</label><input type="text" id="eff-num" inputmode="numeric" maxlength="2"></div>
+      <button class="btn btn-gold" type="submit" id="eff-submit">Ajouter le joueur</button>
+      <p class="msg" id="eff-msg"></p>
+    </form>
+    <div class="list" id="eff-list"></div>
+  </div>
   <div class="card"><h2></h2><p class="sub"></p><form id="pub-form"><label for="pub-titre">Titre</label><input id="pub-titre" type="text" required><label for="pub-img">Photos (facultatif, plusieurs possibles)</label><input id="pub-img" type="file" accept="image/*" multiple><label for="pub-desc">Description (facultatif)</label><textarea id="pub-desc" rows="4"></textarea><label for="pub-prix">Prix (facultatif)</label><input id="pub-prix" type="text"><label>Liens (facultatif)</label><div id="pub-liens"></div><button type="button" class="btn" id="pub-plus">+ Ajouter un lien</button><button type="submit" class="btn">Publier la pub</button><button type="button" class="btn" id="pub-annuler" hidden>Annuler la modification</button><p id="pub-msg"></p></form><div class="list" id="pub-list"></div></div>
 </main>
 </div>
@@ -387,6 +406,52 @@
       if(!res.error) renderActus(res.data);
     });
   }
+
+  // ---------- Effectif ----------
+  var POSTES_LABEL = {GB:'Gardien', DEF:'Défenseur', MIL:'Milieu', ATT:'Attaquant'};
+  function renderEffectif(rows){
+    var el = document.getElementById('eff-list');
+    if(!rows || rows.length === 0){
+      el.innerHTML = '<p class="empty-hint">Aucun joueur enregistré pour le moment. Ajoute l’effectif ci-dessus pour activer Mon 11 Vert et Le Joueur du Peuple.</p>';
+      return;
+    }
+    el.innerHTML = rows.map(function(j){
+      return '<div class="row">' +
+        '<div class="meta"><strong>' + (j.number != null ? '#' + esc(j.number) + ' ' : '') + esc(j.name) + '</strong>' +
+        '<span>' + esc(POSTES_LABEL[j.position] || j.position) + '</span></div>' +
+        '<button type="button" class="btn btn-danger del" data-kind="joueur" data-id="' + esc(j.id) + '">Supprimer</button>' +
+        '</div>';
+    }).join('');
+  }
+  function loadEffectif(){
+    sb.from('effectif').select('*').order('position', {ascending:true}).order('name', {ascending:true}).then(function(res){
+      if(res.error){ document.getElementById('eff-list').innerHTML = '<p class="empty-hint">Lance supabase-supporters.sql dans Supabase pour activer l’effectif.</p>'; return; }
+      renderEffectif(res.data);
+    });
+  }
+  document.getElementById('eff-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('eff-name').value.trim();
+    var position = document.getElementById('eff-pos').value;
+    var numRaw = document.getElementById('eff-num').value.trim();
+    if(!name){ setMsg('eff-msg', 'Le nom du joueur est requis.', false); return; }
+    var submitBtn = document.getElementById('eff-submit');
+    submitBtn.disabled = true;
+    setMsg('eff-msg', 'Ajout en cours...', true);
+    sb.from('effectif').insert({
+      name: name, position: position,
+      number: numRaw ? Number(numRaw) : null
+    }).then(function(res){
+      if(res.error) throw res.error;
+      setMsg('eff-msg', 'Joueur ajouté.', true);
+      document.getElementById('eff-form').reset();
+      loadEffectif();
+    }).catch(function(err){
+      setMsg('eff-msg', "Échec de l'ajout (" + (err && err.message || 'erreur') + ").", false);
+    }).finally(function(){
+      submitBtn.disabled = false;
+    });
+  });
 
   // ---------- Matches ----------
   function fmtMatchDateAdmin(iso){
@@ -687,12 +752,13 @@
     if(armed[key]){
       clearTimeout(armed[key]);
       delete armed[key];
-      var table = kind === 'notif' ? 'notifications' : kind === 'creation' ? 'creations' : (kind === 'match' ? 'matches' : 'actus');
+      var table = kind === 'notif' ? 'notifications' : kind === 'creation' ? 'creations' : (kind === 'match' ? 'matches' : (kind === 'joueur' ? 'effectif' : 'actus'));
       sb.from(table).delete().eq('id', id).then(function(res){
         if(!res.error){
           if(kind === 'notif') loadNotifs();
           else if(kind === 'creation') loadCreations();
           else if(kind === 'match'){ loadMatches(); loadResults(); loadPronos(); }
+          else if(kind === 'joueur') loadEffectif();
           else loadActus();
         }
       });
@@ -779,6 +845,7 @@
     loadResults();
     loadPronos();
     loadVisites();
+    loadEffectif();
   }
   function loadVisites(){
     var m=document.getElementById('vis-msg');
@@ -813,7 +880,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #dash input:not([type=checkbox]),#dash select,#dash textarea{width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink)}
 #dash button{min-height:46px}
 #dash form label{margin-top:10px}
-#adm-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:#0a3d27;border-top:2px solid #c9ad6e;padding-bottom:env(safe-area-inset-bottom)}
+#adm-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);background:#0a3d27;border-top:2px solid #c9ad6e;padding-bottom:env(safe-area-inset-bottom)}
 #adm-tabs button{min-height:60px;background:none;border:0;color:#fff;font-size:12px;padding:6px 2px}
 #adm-tabs button[aria-current]{color:#e3d3aa;font-weight:700;background:rgba(255,255,255,.1)}
 </style>
@@ -840,7 +907,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     ['Boutique','🛍️','La boutique','Ajoute ou retire des publicités.',[
       ['pub-form','Ajouter une pub','Seul le titre est obligatoire.']]],
     ['Jeux','🎮','Les jeux','Gère le contenu des jeux du site.',[
-      ['jeux-admin','Contenu des jeux','']]]
+      ['jeux-admin','Contenu des jeux','']]],
+    ['Effectif','🟩','L’Atelier Des Supporters','Gère l’effectif utilisé par Mon 11 Vert et Le Joueur du Peuple.',[
+      ['eff-form','Effectif ASSE','Ajoute chaque joueur avec son poste. Sans effectif, les deux fonctionnalités restent vides sur le site.']]]
   ];
   pages.forEach(function(pg){
     pg[4].forEach(function(x){
