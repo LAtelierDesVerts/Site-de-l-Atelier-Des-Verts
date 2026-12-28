@@ -884,15 +884,26 @@
     document.getElementById('logout-btn').hidden = true;
   }
 
+  // Connexion : un seul chargement du tableau de bord, et jamais d’appel Supabase
+  // directement dans onAuthStateChange (cela peut bloquer la page)
+  var charge = false, repondu = false;
+  function etat(session){
+    repondu = true;
+    document.getElementById('loading').hidden = true;
+    if(session && session.user.id === 'bdde647e-76ae-445e-975e-78c0a95a6e34'){
+      if(!charge){ charge = true; showDash(); }
+    } else { charge = false; showGate(); }
+  }
   sb.auth.onAuthStateChange(function(event, session){
-    document.getElementById('loading').hidden = true;
-    if(session && session.user.id === 'bdde647e-76ae-445e-975e-78c0a95a6e34'){ showDash(); } else { showGate(); }
+    setTimeout(function(){ etat(session); }, 0);
   });
-
-  sb.auth.getSession().then(function(res){
-    document.getElementById('loading').hidden = true;
-    if(res.data.session && res.data.session.user.id === 'bdde647e-76ae-445e-975e-78c0a95a6e34'){ showDash(); } else { showGate(); }
-  });
+  // si la réponse tarde, proposer de réessayer
+  setTimeout(function(){
+    if(repondu) return;
+    var z = document.getElementById('loading');
+    z.innerHTML = '<p>La connexion est lente…</p><p><button type="button">Réessayer</button></p>';
+    z.querySelector('button').onclick = function(){ location.reload(); };
+  }, 6000);
 })();
 </script>
 <div id="adm-tabs" hidden></div>
