@@ -419,6 +419,7 @@
       return '<div class="row">' +
         '<div class="meta"><strong>' + (j.number != null ? '#' + esc(j.number) + ' ' : '') + esc(j.name) + '</strong>' +
         '<span>' + esc(POSTES_LABEL[j.position] || j.position) + '</span></div>' +
+        '<button type="button" class="btn btn-gold edit-joueur" style="flex:none;font-size:11px;padding:7px 10px;width:auto" data-id="' + esc(j.id) + '" data-name="' + esc(j.name) + '" data-pos="' + esc(j.position) + '" data-num="' + esc(j.number == null ? '' : j.number) + '">Modifier</button>' +
         '<button type="button" class="btn btn-danger del" data-kind="joueur" data-id="' + esc(j.id) + '">Supprimer</button>' +
         '</div>';
     }).join('');
@@ -429,6 +430,27 @@
       renderEffectif(res.data);
     });
   }
+  var editId = null;
+  var annuler = document.createElement('button');
+  annuler.type = 'button'; annuler.className = 'btn'; annuler.textContent = 'Annuler la modification'; annuler.hidden = true;
+  document.getElementById('eff-submit').insertAdjacentElement('afterend', annuler);
+  function finModif(){
+    editId = null; annuler.hidden = true;
+    document.getElementById('eff-form').reset();
+    document.getElementById('eff-submit').textContent = 'Ajouter le joueur';
+  }
+  annuler.addEventListener('click', finModif);
+  document.getElementById('eff-list').addEventListener('click', function(e){
+    var b = e.target.closest('.edit-joueur');
+    if(!b) return;
+    editId = b.dataset.id; annuler.hidden = false;
+    document.getElementById('eff-name').value = b.dataset.name;
+    document.getElementById('eff-pos').value = b.dataset.pos;
+    document.getElementById('eff-num').value = b.dataset.num;
+    document.getElementById('eff-submit').textContent = 'Enregistrer les modifications';
+    document.getElementById('eff-form').scrollIntoView({block:'center'});
+    document.getElementById('eff-name').focus();
+  });
   document.getElementById('eff-form').addEventListener('submit', function(e){
     e.preventDefault();
     var name = document.getElementById('eff-name').value.trim();
@@ -438,13 +460,14 @@
     var submitBtn = document.getElementById('eff-submit');
     submitBtn.disabled = true;
     setMsg('eff-msg', 'Ajout en cours...', true);
-    sb.from('effectif').insert({
-      name: name, position: position,
-      number: numRaw ? Number(numRaw) : null
-    }).then(function(res){
+    var id = editId;
+    var data = { name: name, position: position, number: numRaw ? Number(numRaw) : null };
+    var demande = id ? sb.from('effectif').update(data).eq('id', id).select() : sb.from('effectif').insert(data);
+    demande.then(function(res){
       if(res.error) throw res.error;
-      setMsg('eff-msg', 'Joueur ajouté.', true);
-      document.getElementById('eff-form').reset();
+      if(id && !res.data.length) throw new Error('aucune modification autorisée');
+      setMsg('eff-msg', id ? 'Joueur modifié.' : 'Joueur ajouté.', true);
+      finModif();
       loadEffectif();
     }).catch(function(err){
       setMsg('eff-msg', "Échec de l'ajout (" + (err && err.message || 'erreur') + ").", false);

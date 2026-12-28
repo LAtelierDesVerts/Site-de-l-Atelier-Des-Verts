@@ -21,7 +21,7 @@
     });
   }
 
-  var POSTES_LABEL = {GB:'Gardien', DEF:'Défenseur', MIL:'Milieu', ATT:'Attaquant'};
+  var POSTES_LABEL = {GB:'Gardien', DEF:'Défenseur', MIL:'Milieu', ATT:'Attaquant', REM:'Remplaçant'};
   var effectif = []; // rempli depuis Supabase : {id, name, position, number}
 
   function loadEffectifPublic(){
@@ -38,6 +38,11 @@
     if(!pitch) return;
 
     var FORMATIONS = {
+      '3-4-3': [{pos:'GB', x:50, y:91},{pos:'DEF', x:22, y:76},{pos:'DEF', x:50, y:76},{pos:'DEF', x:78, y:76},{pos:'MIL', x:12, y:46},{pos:'MIL', x:37, y:50},{pos:'MIL', x:63, y:50},{pos:'MIL', x:88, y:46},{pos:'ATT', x:22, y:18},{pos:'ATT', x:50, y:18},{pos:'ATT', x:78, y:18}],
+      '4-5-1': [{pos:'GB', x:50, y:91},{pos:'DEF', x:12, y:72},{pos:'DEF', x:37, y:76},{pos:'DEF', x:63, y:76},{pos:'DEF', x:88, y:72},{pos:'MIL', x:9, y:42},{pos:'MIL', x:29, y:46},{pos:'MIL', x:50, y:46},{pos:'MIL', x:71, y:46},{pos:'MIL', x:91, y:42},{pos:'ATT', x:50, y:13}],
+      '5-3-2': [{pos:'GB', x:50, y:91},{pos:'DEF', x:9, y:72},{pos:'DEF', x:29, y:76},{pos:'DEF', x:50, y:76},{pos:'DEF', x:71, y:76},{pos:'DEF', x:91, y:72},{pos:'MIL', x:22, y:48},{pos:'MIL', x:50, y:48},{pos:'MIL', x:78, y:48},{pos:'ATT', x:35, y:16},{pos:'ATT', x:65, y:16}],
+      '5-4-1': [{pos:'GB', x:50, y:91},{pos:'DEF', x:9, y:72},{pos:'DEF', x:29, y:76},{pos:'DEF', x:50, y:76},{pos:'DEF', x:71, y:76},{pos:'DEF', x:91, y:72},{pos:'MIL', x:12, y:42},{pos:'MIL', x:37, y:46},{pos:'MIL', x:63, y:46},{pos:'MIL', x:88, y:42},{pos:'ATT', x:50, y:14}],
+      '4-1-4-1': [{pos:'GB', x:50, y:91},{pos:'DEF', x:12, y:73},{pos:'DEF', x:37, y:77},{pos:'DEF', x:63, y:77},{pos:'DEF', x:88, y:73},{pos:'MIL', x:50, y:61},{pos:'MIL', x:12, y:33},{pos:'MIL', x:37, y:37},{pos:'MIL', x:63, y:37},{pos:'MIL', x:88, y:33},{pos:'ATT', x:50, y:12}],
       '4-3-3': [
         {pos:'GB', x:50, y:91},
         {pos:'DEF', x:14, y:72},{pos:'DEF', x:38, y:77},{pos:'DEF', x:62, y:77},{pos:'DEF', x:86, y:72},
@@ -78,6 +83,7 @@
 
     function datalistFor(pos){ return document.getElementById('dl-' + pos); }
     function fillDatalists(){
+      dlRem.innerHTML = effectif.map(function(j){ return '<option value="' + esc(j.name) + '">'; }).join('');
       ['GB','DEF','MIL','ATT'].forEach(function(pos){
         var dl = datalistFor(pos);
         if(!dl) return;
@@ -90,21 +96,65 @@
       formBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.f === state.formation); });
     }
 
+    // Photos Wikipédia : gardées seulement si l'article parle bien de Saint-Étienne
+    var photos = {};
+    function chargerPhoto(name){
+      if(!name || name in photos) return;
+      photos[name] = null;
+      fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name.replace(/ /g, '_')))
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          if(!d || !d.thumbnail || !/Saint-Étienne/.test(d.extract || '')) return;
+          photos[name] = {img: d.thumbnail.source, page: d.content_urls.desktop.page};
+          if(editingIndex === null) renderPitch();
+        }).catch(function(){});
+    }
+    var credits = document.createElement('p');
+    credits.className = 'f11-credits';
+    pitch.insertAdjacentElement('afterend', credits);
+    var banc = document.createElement('div');
+    banc.className = 'f11-banc';
+    pitch.insertAdjacentElement('afterend', banc);
+    var dlRem = document.createElement('datalist');
+    dlRem.id = 'dl-REM';
+    pitch.parentNode.appendChild(dlRem);
+
     function renderPitch(){
       var slots = FORMATIONS[state.formation];
       pitch.innerHTML = '';
-      slots.forEach(function(s, i){
+      banc.innerHTML = '<strong class="f11-banc-titre">Remplaçants</strong>';
+      var tous = slots.map(function(s, i){ return {s:s, i:i}; });
+      for(var r = 0; r < 7; r++) tous.push({s:{pos:'REM', banc:true}, i:100 + r});
+      tous.forEach(function(t){
+        var s = t.s, i = t.i;
         var el = document.createElement('button');
         el.type = 'button';
         el.className = 'f11-slot';
         el.style.left = s.x + '%';
         el.style.top = s.y + '%';
         var name = state.players[i] || '';
-        el.innerHTML = '<span class="f11-num">' + s.pos + '</span>' +
-          '<span class="f11-name">' + (name ? esc(name) : '+ Ajouter') + '</span>';
+        var joueur = effectif.filter(function(j){ return j.name.toLowerCase() === name.toLowerCase(); })[0];
+        var num = joueur && joueur.number != null ? joueur.number : null;
+        el.innerHTML = '<span class="f11-num' + (num !== null ? ' numero' : '') + '">' + (num !== null ? esc(num) : s.pos) + '</span>' +
+          '<span class="f11-name' + (name ? '">' + esc(name) : ' vide">+') + '</span>';
+        if(joueur){
+          chargerPhoto(joueur.name);
+          var photo = photos[joueur.name];
+          if(photo){
+            var rond = el.querySelector('.f11-num');
+            rond.className = 'f11-num photo';
+            rond.style.background = 'url("' + photo.img.replace(/"/g, '%22') + '") center top / cover';
+            rond.innerHTML = num !== null ? '<b>' + esc(num) + '</b>' : '';
+          }
+        }
         el.addEventListener('click', function(){ startEdit(i, s.pos, el); });
-        pitch.appendChild(el);
+        (s.banc ? banc : pitch).appendChild(el);
       });
+      var liens = Object.keys(state.players).map(function(k){
+        var n = state.players[k], j = effectif.filter(function(x){ return x.name.toLowerCase() === n.toLowerCase(); })[0];
+        return j && photos[j.name] ? '<a href="' + esc(photos[j.name].page) + '" target="_blank" rel="noopener">' + esc(j.name) + '</a>' : '';
+      }).filter(Boolean);
+      credits.innerHTML = liens.length ? 'Photos Wikipédia / Wikimedia Commons : ' + liens.join(', ') : '';
     }
 
     function startEdit(index, pos, el){
@@ -182,6 +232,7 @@
       var slots = FORMATIONS[state.formation];
       var lines = ['Mon 11 Vert — ASSE (' + state.formation + ')'];
       slots.forEach(function(s, i){ if(state.players[i]) lines.push(POSTES_LABEL[s.pos] + ' : ' + state.players[i]); });
+      for(var r = 100; r < 107; r++) if(state.players[r]) lines.push('Remplaçant : ' + state.players[r]);
       var text = lines.join('\n');
       if(navigator.share){ navigator.share({title:'Mon 11 Vert', text:text}).catch(function(){}); return; }
       if(navigator.clipboard && navigator.clipboard.writeText){
@@ -206,7 +257,7 @@
     // toujours utilisable même si Supabase est indisponible.
     setActiveFormationButton();
     renderPitch();
-    loadEffectifPublic().then(fillDatalists);
+    loadEffectifPublic().then(function(){ fillDatalists(); if(editingIndex === null) renderPitch(); });
     loadCloudComposition();
     if(sb) sb.auth.onAuthStateChange(function(){ loadCloudComposition(); });
   })();

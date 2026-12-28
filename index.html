@@ -673,7 +673,7 @@ html,body{overflow-x:clip}
     </div>
     <button type="button" id="bell" aria-label="Notifications" aria-expanded="false">🔔<span id="bell-count" hidden></span></button>
     <button type="button" id="gear" aria-label="Paramètres">⚙️</button>
-    <button type="button" id="plus" aria-label="Plus de pages" aria-expanded="false" aria-controls="plus-menu">⋮</button>
+    <button type="button" id="plus" aria-label="Menu" aria-expanded="false" aria-controls="plus-menu"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <nav class="primary"><a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Accueil</a><a href="#calendrier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>L’ASSE</a><a href="#communaute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Communauté</a><a href="#supporters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.5 3-6 6-6s6 2.5 6 6M10 20c0-3.5 3-6 6-6s6 2.5 6 6"/></svg>Supporters</a><a href="#jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v10H4zM8 11v4M6 13h4M16 13h.01"/></svg>Jeux</a><a href="#boutique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg>Boutique</a><a href="#apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>À propos</a></nav>
   </div>
   <div class="wrap" id="notif-panel" hidden><p>Aucune notification.</p></div>
@@ -749,6 +749,7 @@ html,body{overflow-x:clip}
 
 <section id="mon11vert" class="supp-page" data-page="mon11vert" hidden>
   <div class="wrap">
+    <a class="btn-ghost-dark supp-back" href="#supporters">← Retour</a>
     <div class="section-head">
       <span class="eyebrow">Mon 11 Vert</span>
       <h2>Compose ta formation</h2>
@@ -760,6 +761,11 @@ html,body{overflow-x:clip}
         <button type="button" data-f="4-4-2">4-4-2</button>
         <button type="button" data-f="3-5-2">3-5-2</button>
         <button type="button" data-f="4-2-3-1">4-2-3-1</button>
+        <button type="button" data-f="3-4-3">3-4-3</button>
+        <button type="button" data-f="4-5-1">4-5-1</button>
+        <button type="button" data-f="5-3-2">5-3-2</button>
+        <button type="button" data-f="5-4-1">5-4-1</button>
+        <button type="button" data-f="4-1-4-1">4-1-4-1</button>
       </div>
       <div class="supp-actions">
         <button type="button" id="f11-save" class="btn btn-gold">Enregistrer</button>
@@ -775,6 +781,7 @@ html,body{overflow-x:clip}
 
 <section id="joueurdupeuple" class="supp-page" data-page="joueurdupeuple" hidden>
   <div class="wrap">
+    <a class="btn-ghost-dark supp-back" href="#supporters">← Retour</a>
     <div class="section-head">
       <span class="eyebrow">Le Joueur du Peuple</span>
       <h2>Note les joueurs du dernier match</h2>
@@ -790,7 +797,7 @@ html,body{overflow-x:clip}
   </div>
 </section>
 
-<section class="extra" data-page="communaute" hidden><div class="wrap"><h2 class="adv-h">Communauté</h2><p class="adv-p">Le pronostic s’affiche ici quand un match est programmé.</p><div class="box" id="poll" hidden>
+<section class="extra" data-page="communaute" hidden><div class="wrap"><header class="com-head"><h2 class="adv-h">Communauté</h2><span>Pronostics et sondages des supporters</span></header><p class="adv-p">⚽ Le pronostic s’affiche ici quand un match est programmé.</p><div class="box" id="poll" hidden>
   <h3>Ton pronostic</h3><p id="poll-match"></p>
   <div class="poll-btns">
     <button type="button" data-v="v">Victoire</button><button type="button" data-v="n">Nul</button><button type="button" data-v="d">Défaite</button>
@@ -1013,7 +1020,7 @@ html,body{overflow-x:clip}
 <script>
 (function(){
   var pages = document.querySelectorAll('[data-page]');
-  var links = document.querySelectorAll('nav.primary a');
+  var links = document.querySelectorAll('nav.primary a, #plus-menu a');
   function show(){
     var name = location.hash.slice(1);
     if(!document.querySelector('[data-page="' + CSS.escape(name) + '"]')) name = 'accueil';
@@ -1909,6 +1916,8 @@ html:root body :is(#x#x,#plus-menu a){display:flex;align-items:center;gap:12px;p
 <script>
 (function(){
   var b=document.getElementById('plus'), m=document.getElementById('plus-menu');
+  var premier=m.querySelector('a');
+  document.querySelectorAll('nav.primary a').forEach(function(a){ m.insertBefore(a.cloneNode(true), premier); });
   function ouvrir(oui){
     if(oui) m.style.top=(b.getBoundingClientRect().bottom+6)+'px';
     m.hidden=!oui; b.setAttribute('aria-expanded',oui);
@@ -2028,7 +2037,134 @@ nav.primary{grid-template-columns:repeat(7,minmax(0,1fr))!important}
   border-radius:16px; padding:18px; box-shadow:0 16px 34px rgba(0,0,0,.3)}
 .supp-mvp-label{display:block; font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.8rem}
 .supp-mvp strong{display:block; font-size:1.5rem; margin:4px 0}
+
+/* ===== Correctif : Supporters en thème blanc ===== */
+html:root[data-look="clair"] body :is(.supp-hero,.supp-page){background:#fff!important}
+html:root[data-look="clair"] body :is(.supp-card,.supp-note-row){background:#f1f5f2!important;border-color:#d5e0d9}
+html:root[data-look="clair"] body :is(#x#x,.supp-formations button,.supp-note-scale button,.btn-ghost-dark){background:#fff!important;color:#122018!important;border:1px solid #0f7a46!important}
+html:root[data-look="clair"] body :is(#x#x,.supp-formations button.active,.supp-note-scale button.on){background:#0f7a46!important;color:#fff!important}
+html:root[data-look="clair"] body :is(#x#x,.f11-slot){background:none!important}
+html:root[data-look="clair"] body :is(#x#x,.f11-slot *){color:#fff!important}
+.supp-back{text-decoration:none;margin-bottom:18px}
+html:root[data-look="clair"] body .supp-back{border:1px solid #0f7a46}
+
+/* ===== Terrain Mon 11 Vert : nouveau design ===== */
+.supp-pitch{aspect-ratio:2/3.1;border:3px solid #cdb788;border-radius:22px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-opacity='.55' stroke-width='2'%3E%3Cpath d='M14 14H386V586H14ZM14 300H386M100 14V100H300V14M150 14V46H250V14M100 586V500H300V586M150 586V554H250V586M160 100Q200 130 240 100M160 500Q200 470 240 500'/%3E%3Ccircle cx='200' cy='300' r='52'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,
+  repeating-linear-gradient(180deg,#128a4d 0 10%,#0f7a44 10% 20%)}
+.supp-pitch::before{display:none}
+.f11-slot{gap:0;width:18.5%;min-width:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.f11-slot .f11-num{width:46px;height:42px;border:0;border-radius:0;background:#fff;color:#0b4a2d;padding-top:6px;
+  clip-path:polygon(30% 0,40% 10%,60% 10%,70% 0,100% 20%,89% 44%,78% 37%,78% 100%,22% 100%,22% 37%,11% 44%,0 20%)}
+.f11-slot:first-child .f11-num{background:#e3c36a}
+.f11-slot .f11-name{margin-top:-3px;width:100%;max-width:none;background:#07351f;border-bottom:2px solid #cdb788;border-radius:5px;padding:3px 4px;font-size:.7rem}
+.f11-slot input{width:100%;min-width:90px;font-size:16px;border-radius:6px}
+html:root body :is(#x#x#x,.f11-num){color:#0b4a2d!important}
+
+/* Poste discret */
+.f11-slot .f11-num{width:34px;height:31px;padding-top:5px;font-size:.52rem;letter-spacing:0;opacity:.95}
+.f11-slot .f11-name{font-size:.66rem;padding:2px 3px}
+
+/* Maillots verts, gardien gris */
+.f11-slot .f11-num{width:42px;height:40px;clip-path:none;opacity:1;padding-top:9px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cpath fill='%2300a651' stroke='white' stroke-width='2.5' stroke-linejoin='round' d='M22 4Q32 9 42 4L52 8Q58 12 62 25L51 30L48 24L49 54Q32 59 15 54L16 24L13 30L2 25Q6 12 12 8Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' d='M22 4Q32 17 42 4'/%3E%3C/svg%3E") center/contain no-repeat}
+.f11-slot:first-child .f11-num{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cpath fill='%233d4247' stroke='white' stroke-width='2.5' stroke-linejoin='round' d='M22 4Q32 9 42 4L52 8Q58 12 62 25L51 30L48 24L49 54Q32 59 15 54L16 24L13 30L2 25Q6 12 12 8Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' d='M22 4Q32 17 42 4'/%3E%3C/svg%3E") center/contain no-repeat}
+html:root body :is(#x#x#x,.f11-num){color:#fff!important}
+
+/* Étiquette du nom */
+.f11-slot .f11-name{width:auto;max-width:86px;margin-top:2px;padding:2px 6px;border:0;border-radius:99px;background:#fff;color:#07351f;font-size:.66rem;font-weight:700}
+.f11-slot .f11-name.vide{width:20px;height:20px;padding:0;line-height:18px;font-size:.95rem;background:rgba(7,53,31,.75);color:#fff;border:1px dashed rgba(255,255,255,.8)}
+html:root body :is(#x#x#x,.f11-name:not(.vide)){color:#07351f!important}
 </style>
 <script src="supporters.js" defer></script>
+<style>
+/* Menu ☰ : tous les onglets sont dedans */
+header.site nav.primary{display:none!important}
+header.site .topbar > #plus{display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;min-width:40px}
+#plus-menu{left:auto;width:min(270px,calc(100vw - 20px));max-height:calc(100vh - 110px);overflow-y:auto}
+#plus-menu a svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html:root body :is(#x#x,#plus-menu a){padding:12px 14px}
+html:root body :is(#x#x#x,#plus-menu a[aria-current="page"]){background:#cdb788;color:#07351f!important}
+html:root body :is(#x#x#x,#plus-menu a[aria-current="page"] *){color:#07351f!important}
+</style>
+<style>
+/* 4 onglets principaux sous le titre */
+header.site nav.primary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+header.site nav.primary a:nth-child(n+5){display:none!important}
+header.site nav.primary a{white-space:nowrap!important;font-size:12px!important;word-break:normal!important;overflow-wrap:normal!important}
+</style>
+<style>
+/* onglets espacés */
+html header.site .topbar > nav.primary{display:flex!important;justify-content:space-between;column-gap:10px}
+html header.site nav.primary a{flex:0 1 auto;padding-left:2px!important;padding-right:2px!important;font-size:clamp(10px,2.9vw,13px)!important;letter-spacing:0}
+</style>
+<style>.f11-slot .f11-num.numero{font-size:.85rem;font-weight:800}</style>
+<style>
+.f11-slot .f11-num.photo{width:48px;height:48px;padding:0;border:2px solid #fff;border-radius:50%;position:relative}
+.f11-num.photo b{position:absolute;right:-6px;bottom:-4px;min-width:19px;line-height:17px;border-radius:99px;background:#07351f;border:1px solid #cdb788;font-size:.65rem}
+.f11-credits{max-width:440px;margin:10px auto 0;font-size:.7rem;text-align:center}
+.f11-credits a{color:inherit}
+</style>
+<style>
+.f11-banc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;max-width:440px;margin:14px auto 0;padding:14px 8px;background:#0b5e37;border:2px solid #cdb788;border-radius:18px}
+.f11-banc-titre{grid-column:1/-1;text-align:center;text-transform:uppercase}
+html:root body :is(#x#x#x,.f11-banc-titre){color:#fff!important}
+.f11-banc .f11-slot{position:static;transform:none;width:100%;justify-content:flex-start}
+</style>
+<style>
+/* Animations : menu et touches */
+#plus-menu:not([hidden]){animation:menu-in .22s ease-out;transform-origin:top right}
+@keyframes menu-in{from{opacity:0;transform:translateY(-10px) scale(.92)}}
+#plus-menu:not([hidden]) a{animation:lien-in .25s ease-out backwards}
+@keyframes lien-in{from{opacity:0;transform:translateX(16px)}}
+#plus-menu a:nth-of-type(1){animation-delay:30ms}
+#plus-menu a:nth-of-type(2){animation-delay:60ms}
+#plus-menu a:nth-of-type(3){animation-delay:90ms}
+#plus-menu a:nth-of-type(4){animation-delay:120ms}
+#plus-menu a:nth-of-type(5){animation-delay:150ms}
+#plus-menu a:nth-of-type(6){animation-delay:180ms}
+#plus-menu a:nth-of-type(7){animation-delay:210ms}
+#plus-menu a:nth-of-type(8){animation-delay:240ms}
+#plus-menu a:nth-of-type(9){animation-delay:270ms}
+#plus-menu a:nth-of-type(10){animation-delay:300ms}
+
+#plus svg{transition:transform .25s ease}
+#plus[aria-expanded="true"] svg{transform:rotate(90deg)}
+button,.btn,a.supp-card,nav.primary a,#plus-menu a{-webkit-tap-highlight-color:transparent;transition:scale .12s ease,filter .12s ease,transform .25s ease}
+:is(button,.btn,a.supp-card,nav.primary a,#plus-menu a):active:not(:disabled){scale:.92;filter:brightness(1.2)}
+@media (prefers-reduced-motion:reduce){#plus-menu,#plus-menu a{animation:none!important}*{transition:none!important}}
+</style>
+<style>
+/* Communauté : nouvel affichage */
+html:root body [data-page="communaute"] .wrap{max-width:560px;margin:0 auto;padding:18px 16px 32px;display:flex;flex-direction:column;gap:16px}
+html:root body [data-page="communaute"] .com-head{text-align:center;padding:22px 16px;border-radius:20px;background:linear-gradient(135deg,#149a5a,#0b4a2d);border:1px solid #cdb788}
+html:root body [data-page="communaute"] :is(#x#x#x,.com-head h2,.com-head span){margin:0;color:#fff!important}
+html:root body [data-page="communaute"] .adv-p:not([hidden]){margin:0;padding:26px 18px;text-align:center;border:2px dashed #cdb788;border-radius:18px}
+html:root body [data-page="communaute"] .box{width:100%;margin:0;padding:20px 16px!important;border:1px solid rgba(205,183,136,.55)!important;border-radius:20px}
+html:root:not([data-look]) body [data-page="communaute"] .box{background:#0f4c32!important}
+html:root body [data-page="communaute"] .box h3{margin:0 0 4px;font-size:1.35rem}
+html:root body [data-page="communaute"] #poll-match{font-size:1.15rem;font-weight:700;margin:6px 0 14px}
+html:root body [data-page="communaute"] .poll-btns{gap:10px}
+html:root body [data-page="communaute"] .poll-btns button{min-height:78px;border-radius:16px;font-size:1rem}
+html:root body [data-page="communaute"] .poll-btns button::before{display:block;font-size:1.6rem;margin-bottom:4px}
+html:root body [data-page="communaute"] .poll-btns button[data-v="v"]::before{content:"🏆"}
+html:root body [data-page="communaute"] .poll-btns button[data-v="n"]::before{content:"🤝"}
+html:root body [data-page="communaute"] .poll-btns button[data-v="d"]::before{content:"😕"}
+html:root body [data-page="communaute"] #baro-root{margin:0;display:flex;flex-direction:column;gap:12px}
+html:root body [data-page="communaute"] #baro-root:empty{display:none}
+html:root body [data-page="communaute"] #baro-root h3{margin:8px 0 0;text-align:center}
+</style>
+<style>
+/* Même style sur tous les onglets : bandeau de titre et cartes arrondies */
+html:root body [data-page]:not([data-page="accueil"]) :is(.section-head,.adv-h){display:block;max-width:560px;margin:0 auto 16px!important;padding:22px 16px;text-align:center;border-radius:20px;background:linear-gradient(135deg,#149a5a,#0b4a2d)!important;border:1px solid #cdb788}
+html:root body [data-page]:not([data-page="accueil"]) .section-head::after,html:root body [data-page]:not([data-page="accueil"]) .section-head h2::after,html:root body [data-page]:not([data-page="accueil"]) .section-head .eyebrow::before{display:none!important}
+html:root body [data-page]:not([data-page="accueil"]) .section-head h2{margin:4px 0}
+html:root body [data-page]:not([data-page="accueil"]) .section-head p{margin:6px auto 0}
+html:root body [data-page]:not([data-page="accueil"]) :is(#x#x#x,.section-head,.section-head *,.adv-h){color:#fff!important}
+html:root body [data-page]:not([data-page="accueil"]) .adv-p{text-align:center}
+html:root body :is(.adv-card,.box,.cal-card,.about-card,.feed-card,.post-item,.contact-card,.supp-card,.supp-note-row){border-radius:20px!important;border:1px solid rgba(205,183,136,.55)!important}
+html:root body #baro-root .adv-card{align-items:stretch;text-align:center;margin:0!important}
+html:root body #baro-root .adv-card .btn{justify-content:center;min-height:48px;border-radius:14px}
+html:root body #baro-root summary{padding:12px;text-align:center;cursor:pointer}
+</style>
 </body>
 </html>
