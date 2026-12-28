@@ -2286,6 +2286,14 @@ html:root body [data-page="accueil"] .panel-head a{white-space:nowrap;flex:none}
 html:root body [data-page="creations"] .gal-tile:not(.has-img){aspect-ratio:16/10!important;min-height:0!important;height:auto!important}
 html:root body [data-page="contact"] :is(#x#x#x,code,.mono,.copy-row span){font-size:.72rem!important}
 html:root body :is(#x#x#x,#accueil) .hero-copy{flex:none!important;min-height:0!important;height:auto!important;padding-bottom:0!important}
+/* ===== Actus : sans cadre blanc, grands visuels ===== */
+html:root body :is(#x#x#x,#post-list,#home-posts) .post-item{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 0 18px!important;margin:0!important;align-items:center;text-align:center;border-bottom:1px solid rgba(205,183,136,.35)!important}
+html:root body :is(#x#x#x,#post-list,#home-posts) .post-item img{order:-1;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0 0 8px!important;padding:0!important;border:0!important;border-radius:14px!important;background:none!important}
+html:root body :is(#x#x#x,#post-list,#home-posts) .post-item :is(h4,h4 *){color:#fff!important}
+html:root body :is(#x#x#x,#post-list,#home-posts) .post-item p{color:#d5e0d9!important}
+html:root body :is(#x#x#x,#post-list,#home-posts) .post-item .post-date{color:#b9c6bc!important}
+html:root[data-look="clair"] body :is(#x#x#x,#post-list,#home-posts) .post-item :is(h4,h4 *,p,.post-date){color:#06291a!important}
+html:root body :is(#x#x#x,#post-list,#home-posts){margin-left:-8px;margin-right:-8px}
 </style>
 <script>
 (function(){
