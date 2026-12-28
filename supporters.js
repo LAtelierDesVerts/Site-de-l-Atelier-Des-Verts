@@ -22,14 +22,42 @@
   }
 
   var POSTES_LABEL = {GB:'Gardien', DEF:'Défenseur', MIL:'Milieu', ATT:'Attaquant', REM:'Remplaçant'};
-  var effectif = []; // rempli depuis Supabase : {id, name, position, number}
+  // Effectif de secours, utilisé si la liste Supabase est vide ou indisponible
+  var EFFECTIF_DEFAUT = [
+    {name:'Mamour Ndiaye', position:'GB', number:1},
+    {name:'Gautier Larsonneur', position:'GB', number:30},
+    {name:'Lucas Lavallée', position:'GB', number:40},
+    {name:'Maxime Bernauer', position:'DEF', number:6},
+    {name:'Ben Old', position:'DEF', number:11},
+    {name:'João Ferreira', position:'DEF', number:13},
+    {name:'Chico Lamba', position:'DEF', number:15},
+    {name:'Sohaib Naïr', position:'DEF', number:18},
+    {name:'Kévin Pedro', position:'DEF', number:23},
+    {name:'Julien Le Cardinal', position:'DEF', number:26},
+    {name:'Lassana Traoré', position:'DEF', number:34},
+    {name:'Nathan Kasia', position:'DEF', number:37},
+    {name:'Mahmoud Jaber', position:'MIL', number:5},
+    {name:'Jakob Breum', position:'MIL', number:10},
+    {name:'Áron Csongvai', position:'MIL', number:14},
+    {name:'Tamar Svetlin', position:'MIL', number:16},
+    {name:'Paul Eymard', position:'MIL', number:21},
+    {name:'Nadir El Jamali', position:'MIL', number:31},
+    {name:'Adam Baallal', position:'MIL', number:32},
+    {name:'Irvin Cardona', position:'ATT', number:7},
+    {name:'Thierno Ballo', position:'ATT', number:8},
+    {name:'Joshua Duffus', position:'ATT', number:17},
+    {name:'Augustine Boakye', position:'ATT', number:20},
+    {name:'Zuriko Davitashvili', position:'ATT', number:22},
+    {name:'Marten Paalberg', position:'ATT', number:33}
+  ];
+  var effectif = EFFECTIF_DEFAUT; // remplacé par la liste Supabase si elle existe
 
   function loadEffectifPublic(){
     if(!sb) return Promise.resolve(effectif);
     return sb.from('effectif').select('*').order('position', {ascending:true}).order('name', {ascending:true}).then(function(res){
-      effectif = (res.error ? [] : res.data) || [];
+      effectif = (!res.error && res.data && res.data.length) ? res.data : EFFECTIF_DEFAUT;
       return effectif;
-    }).catch(function(){ effectif = []; return effectif; });
+    }).catch(function(){ effectif = EFFECTIF_DEFAUT; return effectif; });
   }
 
   /* ================= MON 11 VERT ================= */
@@ -81,17 +109,6 @@
     var msg = document.getElementById('f11-msg');
     var editingIndex = null;
 
-    function datalistFor(pos){ return document.getElementById('dl-' + pos); }
-    function fillDatalists(){
-      dlRem.innerHTML = effectif.map(function(j){ return '<option value="' + esc(j.name) + '">'; }).join('');
-      ['GB','DEF','MIL','ATT'].forEach(function(pos){
-        var dl = datalistFor(pos);
-        if(!dl) return;
-        dl.innerHTML = effectif.filter(function(j){ return j.position === pos; })
-          .map(function(j){ return '<option value="' + esc(j.name) + '">'; }).join('');
-      });
-    }
-
     function setActiveFormationButton(){
       formBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.f === state.formation); });
     }
@@ -115,9 +132,12 @@
     var banc = document.createElement('div');
     banc.className = 'f11-banc';
     pitch.insertAdjacentElement('afterend', banc);
-    var dlRem = document.createElement('datalist');
-    dlRem.id = 'dl-REM';
-    pitch.parentNode.appendChild(dlRem);
+    var style = document.createElement('style');
+    style.textContent = '.f11-slot{cursor:pointer}' +
+      '.f11-slot .f11-name:not(.vide)::after{content:" ▾"}.f11-banc div.f11-slot{position:relative}' +
+      '.f11-slot .f11-select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer; z-index:2}' +
+      '.f11-slot:focus-within{outline:2px solid #E6C15A; outline-offset:2px; border-radius:8px}';
+    document.head.appendChild(style);
 
     function renderPitch(){
       var slots = FORMATIONS[state.formation];
@@ -127,8 +147,7 @@
       for(var r = 0; r < 7; r++) tous.push({s:{pos:'REM', banc:true}, i:100 + r});
       tous.forEach(function(t){
         var s = t.s, i = t.i;
-        var el = document.createElement('button');
-        el.type = 'button';
+        var el = document.createElement('div');
         el.className = 'f11-slot';
         el.style.left = s.x + '%';
         el.style.top = s.y + '%';
@@ -136,7 +155,7 @@
         var joueur = effectif.filter(function(j){ return j.name.toLowerCase() === name.toLowerCase(); })[0];
         var num = joueur && joueur.number != null ? joueur.number : null;
         el.innerHTML = '<span class="f11-num' + (num !== null ? ' numero' : '') + '">' + (num !== null ? esc(num) : s.pos) + '</span>' +
-          '<span class="f11-name' + (name ? '">' + esc(name) : ' vide">+') + '</span>';
+          '<span class="f11-name' + (name ? '">' + esc(name) : ' vide">▾') + '</span>';
         if(joueur){
           chargerPhoto(joueur.name);
           var photo = photos[joueur.name];
@@ -147,7 +166,7 @@
             rond.innerHTML = num !== null ? '<b>' + esc(num) + '</b>' : '';
           }
         }
-        el.addEventListener('click', function(){ startEdit(i, s.pos, el); });
+        ajouterListe(el, i, s.pos);
         (s.banc ? banc : pitch).appendChild(el);
       });
       var liens = Object.keys(state.players).map(function(k){
@@ -157,31 +176,65 @@
       credits.innerHTML = liens.length ? 'Photos Wikipédia / Wikimedia Commons : ' + liens.join(', ') : '';
     }
 
-    function startEdit(index, pos, el){
-      if(editingIndex !== null) return;
-      editingIndex = index;
+    // Liste déroulante posée sur le poste : toucher la flèche ouvre les noms
+    function ajouterListe(el, index, pos){
       var current = state.players[index] || '';
-      el.innerHTML = '';
-      var input = document.createElement('input');
-      input.type = 'text';
-      input.value = current;
-      input.setAttribute('list', 'dl-' + pos);
-      input.placeholder = POSTES_LABEL[pos] || pos;
-      el.appendChild(input);
-      input.focus();
-      input.select();
-      function finish(){
-        var v = input.value.trim();
-        if(v){ state.players[index] = v; } else { delete state.players[index]; }
+      var places = Object.keys(state.players).map(function(k){ return state.players[k].toLowerCase(); });
+      var select = document.createElement('select');
+      select.className = 'f11-select';
+      select.setAttribute('aria-label', 'Choisir un joueur' + (current ? ' (actuel : ' + current + ')' : ''));
+
+      function option(value, label, parent){
+        var o = document.createElement('option');
+        o.value = value; o.textContent = label;
+        (parent || select).appendChild(o);
+        return o;
+      }
+      function groupe(titre, joueurs){
+        if(!joueurs.length) return;
+        var g = document.createElement('optgroup');
+        g.label = titre;
+        joueurs.forEach(function(j){
+          var deja = places.indexOf(j.name.toLowerCase()) !== -1 && j.name.toLowerCase() !== current.toLowerCase();
+          option(j.name, (j.number != null ? j.number + ' · ' : '') + j.name + (deja ? ' (déjà placé)' : ''), g);
+        });
+        select.appendChild(g);
+      }
+
+      option('__rien', effectif.length ? 'Choisir un joueur' : 'Effectif non disponible').disabled = true;
+      if(current) option('__retirer', '✖ Retirer ' + current);
+      if(pos === 'REM'){
+        groupe('Effectif', effectif);
+      } else {
+        groupe('À ce poste', effectif.filter(function(j){ return j.position === pos; }));
+        groupe('Autres joueurs', effectif.filter(function(j){ return j.position !== pos; }));
+      }
+      option('__autre', '✏️ Écrire un autre nom…');
+
+      var trouve = effectif.filter(function(j){ return j.name.toLowerCase() === current.toLowerCase(); })[0];
+      select.value = trouve ? trouve.name : '__rien';
+
+      // évite que le terrain se redessine pendant que la liste est ouverte
+      select.addEventListener('focus', function(){ editingIndex = index; });
+      select.addEventListener('blur', function(){ editingIndex = null; });
+      select.addEventListener('change', function(){
+        var v = select.value;
+        if(v === '__autre') v = (window.prompt('Nom du joueur', current) || '').trim() || current;
+        if(v === '__retirer') v = '';
+        if(v){
+          // un joueur ne peut occuper qu'une seule place
+          Object.keys(state.players).forEach(function(k){
+            if(state.players[k].toLowerCase() === v.toLowerCase()) delete state.players[k];
+          });
+          state.players[index] = v;
+        } else {
+          delete state.players[index];
+        }
         editingIndex = null;
         renderPitch();
         persistLocal();
-      }
-      input.addEventListener('keydown', function(e){
-        if(e.key === 'Enter'){ e.preventDefault(); finish(); }
-        if(e.key === 'Escape'){ e.preventDefault(); editingIndex = null; renderPitch(); }
       });
-      input.addEventListener('blur', finish);
+      el.appendChild(select);
     }
 
     function persistLocal(){
@@ -257,7 +310,7 @@
     // toujours utilisable même si Supabase est indisponible.
     setActiveFormationButton();
     renderPitch();
-    loadEffectifPublic().then(function(){ fillDatalists(); if(editingIndex === null) renderPitch(); });
+    loadEffectifPublic().then(function(){ if(editingIndex === null) renderPitch(); });
     loadCloudComposition();
     if(sb) sb.auth.onAuthStateChange(function(){ loadCloudComposition(); });
   })();
