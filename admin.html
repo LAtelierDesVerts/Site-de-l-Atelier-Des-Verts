@@ -601,6 +601,7 @@
       var label = m.venue === 'Extérieur' ? (esc(m.opponent) + ' — ASSE') : ('ASSE — ' + esc(m.opponent));
       return '<div class="row">' +
         '<div class="meta"><strong>' + label + '</strong><span>' + esc(m.venue) + ' · ' + esc(m.competition || '') + ' · ' + esc(fmtMatchDateAdmin(m.match_date)) + '</span></div>' +
+        '<button type="button" class="btn btn-gold edit-match" style="flex:none;font-size:11px;padding:7px 10px;width:auto" data-id="' + esc(m.id) + '" data-opponent="' + esc(m.opponent) + '" data-date="' + esc(m.match_date) + '" data-venue="' + esc(m.venue) + '" data-comp="' + esc(m.competition || '') + '">Modifier</button>' +
         '<button type="button" class="btn btn-danger del" data-kind="match" data-id="' + esc(m.id) + '">Supprimer</button>' +
         '</div>';
     }).join('');
@@ -611,6 +612,38 @@
     });
   }
 
+  // formate une date ISO pour l'input datetime-local (heure locale, sans secondes)
+  function isoVersDatetimeLocal(iso){
+    var d = new Date(iso);
+    var pad = function(n){ return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  var mtEditId = null;
+  var mtAnnuler = document.createElement('button');
+  mtAnnuler.type = 'button'; mtAnnuler.className = 'btn'; mtAnnuler.textContent = 'Annuler la modification'; mtAnnuler.hidden = true;
+  document.getElementById('mt-submit').insertAdjacentElement('afterend', mtAnnuler);
+  function mtFinModif(){
+    mtEditId = null; mtAnnuler.hidden = true;
+    document.getElementById('mt-form').reset();
+    document.getElementById('mt-comp').value = 'Ligue 2 BKT';
+    document.getElementById('mt-submit').textContent = 'Ajouter le match';
+  }
+  mtAnnuler.addEventListener('click', mtFinModif);
+  document.getElementById('mt-list').addEventListener('click', function(e){
+    var b = e.target.closest('.edit-match');
+    if(!b) return;
+    mtEditId = b.dataset.id; mtAnnuler.hidden = false;
+    document.getElementById('mt-opponent').value = b.dataset.opponent;
+    document.getElementById('mt-date').value = isoVersDatetimeLocal(b.dataset.date);
+    document.getElementById('mt-venue').value = b.dataset.venue;
+    document.getElementById('mt-comp').value = b.dataset.comp || 'Ligue 2 BKT';
+    document.getElementById('mt-submit').textContent = 'Enregistrer les modifications';
+    document.getElementById('mt-form').scrollIntoView({block:'center'});
+    document.getElementById('mt-opponent').focus();
+  });
+
   document.getElementById('mt-form').addEventListener('submit', function(e){
     e.preventDefault();
     var opponent = document.getElementById('mt-opponent').value.trim();
@@ -619,23 +652,26 @@
     var comp = document.getElementById('mt-comp').value.trim() || 'Ligue 2 BKT';
     if(!opponent || !dateVal){ setMsg('mt-msg', 'Adversaire et date sont requis.', false); return; }
     var submitBtn = document.getElementById('mt-submit');
+    var id = mtEditId;
     submitBtn.disabled = true;
-    setMsg('mt-msg', 'Ajout en cours...', true);
-    sb.from('matches').insert({
+    setMsg('mt-msg', id ? 'Modification en cours...' : 'Ajout en cours...', true);
+    var data = {
       opponent: opponent,
       match_date: new Date(dateVal).toISOString(),
       venue: venue,
       competition: comp
-    }).then(function(res){
+    };
+    var requete = id ? sb.from('matches').update(data).eq('id', id).select() : sb.from('matches').insert(data);
+    requete.then(function(res){
       if(res.error) throw res.error;
-      setMsg('mt-msg', 'Match ajouté.', true);
-      document.getElementById('mt-form').reset();
-      document.getElementById('mt-comp').value = 'Ligue 2 BKT';
+      if(id && !res.data.length) throw new Error('aucune modification autorisée');
+      setMsg('mt-msg', id ? 'Match modifié.' : 'Match ajouté.', true);
+      mtFinModif();
       loadMatches();
       loadResults();
       loadPronos();
     }).catch(function(err){
-      setMsg('mt-msg', "Échec de l'ajout (" + (err && err.message || 'erreur') + ").", false);
+      setMsg('mt-msg', (id ? "Échec de la modification (" : "Échec de l'ajout (") + (err && err.message || 'erreur') + ").", false);
     }).finally(function(){
       submitBtn.disabled = false;
     });
