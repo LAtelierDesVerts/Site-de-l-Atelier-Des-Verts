@@ -474,7 +474,7 @@
     if(!name){ setMsg('eff-msg', 'Le nom du joueur est requis.', false); return; }
     var submitBtn = document.getElementById('eff-submit');
     submitBtn.disabled = true;
-    setMsg('eff-msg', 'Ajout en cours...', true);
+    setMsg('eff-msg', editId ? 'Modification en cours...' : 'Ajout en cours...', true);
     var id = editId;
     var data = { name: name, position: position, number: numRaw ? Number(numRaw) : null };
     var retirer = document.getElementById('eff-photo-off').checked;
@@ -495,7 +495,7 @@
       finModif();
       loadEffectif();
     }).catch(function(err){
-      setMsg('eff-msg', "Échec de l'ajout (" + (err && err.message || 'erreur') + ").", false);
+      setMsg('eff-msg', (id ? "Échec de la modification (" : "Échec de l'ajout (") + (err && err.message || 'erreur') + ").", false);
     }).finally(function(){
       submitBtn.disabled = false;
     });
@@ -920,8 +920,12 @@
       clearTimeout(armed[key]);
       delete armed[key];
       var table = kind === 'notif' ? 'notifications' : kind === 'creation' ? 'creations' : (kind === 'match' ? 'matches' : (kind === 'joueur' ? 'effectif' : 'actus'));
-      sb.from(table).delete().eq('id', id).then(function(res){
-        if(!res.error){
+      sb.from(table).delete().eq('id', id).select().then(function(res){
+        if(res.error || !res.data.length){
+          btn.textContent = 'Échec, réessayer';
+          return;
+        }
+        {
           if(kind === 'notif') loadNotifs();
           else if(kind === 'creation') loadCreations();
           else if(kind === 'match'){ loadMatches(); loadResults(); loadPronos(); }

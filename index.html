@@ -1016,13 +1016,16 @@ html,body{overflow-x:clip}
 <script>
 (function(){
   var pages = document.querySelectorAll('[data-page]');
-  var links = document.querySelectorAll('nav.primary a, #plus-menu a');
   function show(){
     var name = location.hash.slice(1);
     if(!document.querySelector('[data-page="' + CSS.escape(name) + '"]')) name = 'accueil';
     pages.forEach(function(p){ p.hidden = p.dataset.page !== name; });
-    links.forEach(function(a){
-      if(a.getAttribute('href') === '#' + ({actu:'calendrier',creations:'accueil',contact:'apropos',mon11vert:'supporters',joueurdupeuple:'supporters'}[name] || name)) a.setAttribute('aria-current','page');
+    // lu à chaque fois : le menu est créé après ce script
+    document.querySelectorAll('nav.primary a, #plus-menu a').forEach(function(a){
+      var cible = {actu:'calendrier',creations:'accueil',contact:'apropos',mon11vert:'supporters',joueurdupeuple:'supporters'}[name] || name;
+      // dans le menu, la page a sa propre ligne (Créations, Actualités) si elle existe
+      if(a.closest('#plus-menu') && document.querySelector('#plus-menu a[href="#' + CSS.escape(name) + '"]')) cible = name;
+      if(a.getAttribute('href') === '#' + cible) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
     window.scrollTo({top:0, behavior:'instant'});
@@ -1070,11 +1073,18 @@ html,body{overflow-x:clip}
     catch(e){ return ''; }
   }
 
+  var vide = {};
+  ['gal-grid','home-gal','post-list','home-posts','posts-count'].forEach(function(id){
+    var n = document.getElementById(id); if(n) vide[id] = n.innerHTML;
+  });
+  function vider(ids){ ids.forEach(function(id){ var n = document.getElementById(id); if(n) n.innerHTML = vide[id]; }); }
+
   function renderGallery(list){
     var grid = document.getElementById('gal-grid');
     var note = document.getElementById('gal-note');
     if(!list || list.length === 0){
       note.hidden = false;
+      vider(['gal-grid','home-gal']);
       return;
     }
     note.hidden = true;
@@ -1094,7 +1104,7 @@ html,body{overflow-x:clip}
   function renderPosts(list){
     var el = document.getElementById('post-list');
     var count = document.getElementById('posts-count');
-    if(!list || list.length === 0) return;
+    if(!list || list.length === 0){ vider(['post-list','home-posts','posts-count']); return; }
     count.textContent = list.length + (list.length > 1 ? ' publications' : ' publication');
     el.innerHTML = list.map(function(a){
       return '<div class="post-item">' +
@@ -1131,10 +1141,27 @@ html,body{overflow-x:clip}
       el.h.textContent = String(hours).padStart(2,'0');
       el.m.textContent = String(mins).padStart(2,'0');
       el.s.textContent = String(secs).padStart(2,'0');
+      if(diff === 0){
+        clearInterval(countdownTimer);
+        setTimeout(function(){ document.dispatchEvent(new Event('adv-coup-envoi')); }, 1000);
+      }
     }
     if(countdownTimer) clearInterval(countdownTimer);
-    tick();
     countdownTimer = setInterval(tick, 1000);
+    tick();
+  }
+  // Ligue 2 BKT → L2, Coupe de France → CDF, Amical → AMI, autre → initiales
+  function repereCompetition(nom){
+    var t = String(nom || '').trim().toLowerCase();
+    if(!t) return 'L2';
+    if(/coupe de france|\bcdf\b/.test(t)) return 'CDF';
+    var ligue = t.match(/\b(?:ligue\s*|l)([123])\b/);
+    if(ligue) return 'L' + ligue[1];
+    if(t.indexOf('amical') > -1) return 'AMI';
+    if(t.indexOf('barrage') > -1) return 'BAR';
+    var mots = t.split(/\s+/).filter(Boolean);
+    var court = mots.length > 1 ? mots.map(function(m){ return m.charAt(0); }).join('') : t;
+    return court.slice(0,3).toUpperCase();
   }
   function renderMatches(rows){
     var emptyEl = document.getElementById('countdown-empty');
@@ -1157,8 +1184,8 @@ html,body{overflow-x:clip}
     if(venueLabel === 'Extérieur') clubs.reverse();
     document.getElementById('cd-opponent').innerHTML =
       clubs.map(function(c){ return '<span' + (c === 'AS Saint-Étienne' ? ' class="nous"' : '') + '>' + esc(c) + '</span>'; }).join('');
-    // grand repère en fond : L2 pour le championnat, CDF pour la coupe
-    document.getElementById('countdown-card').setAttribute('data-repere', /coupe/i.test(next.competition || '') ? 'CDF' : 'L2');
+    // grand repère en fond, tiré de la compétition saisie dans l'admin
+    document.getElementById('countdown-card').setAttribute('data-repere', repereCompetition(next.competition));
     var quand = fmtMatchDate(next.match_date).replace(' · ', ' à ');
     document.getElementById('cd-meta').textContent = quand.charAt(0).toUpperCase() + quand.slice(1);
     startCountdown(next.match_date);
@@ -1242,6 +1269,7 @@ html,body{overflow-x:clip}
 
       loadMatches();
       loadStanding();
+      document.addEventListener('adv-coup-envoi', loadMatches);
 
       sb.channel('public:matches')
         .on('postgres_changes', {event:'*', schema:'public', table:'matches'}, loadMatches)
@@ -2238,8 +2266,8 @@ html:root body footer.pied .pied-marque img{width:28px;height:auto;margin:0}
 /* ===== Onglet choisi en doré, menu sans doré ===== */
 html:root body :is(#x#x#x#x,#plus-menu){border:1px solid rgba(255,255,255,.18)!important}
 html:root body :is(#x#x#x#x,#menu-titre){color:#fff!important;border-bottom-color:rgba(255,255,255,.18)!important}
-html:root body :is(#x#x#x#x,#plus-menu a[aria-current="page"]){background:rgba(255,255,255,.14)!important;color:#fff!important}
-html:root body :is(#x#x#x#x,#plus-menu a[aria-current="page"] *){color:#fff!important}
+html:root body :is(#x#x#x#x,#plus-menu a[aria-current="page"]){background:#cdb788!important;color:#07351f!important}
+html:root body :is(#x#x#x#x,#plus-menu a[aria-current="page"] *){color:#07351f!important}
 
 /* ===== Paramètres ===== */
 html:root body :is(#x#x#x,#settings){width:min(380px,calc(100vw - 24px));max-height:88vh;overflow-y:auto;padding:0 14px 14px;background:#0b3d28!important;color:#fff!important;border:1px solid #cdb788!important;border-radius:22px!important}
