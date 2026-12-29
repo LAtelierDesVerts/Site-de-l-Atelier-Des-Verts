@@ -603,6 +603,8 @@
     }
 
     loadMatch();
+    // réaffiche « mes notes » quand la connexion Google est confirmée
+    sb.auth.onAuthStateChange(function(){ setTimeout(renderList, 0); });
     sb.channel('public:notes_joueurs').on('postgres_changes', {event:'*', schema:'public', table:'notes_joueurs'}, loadNotes).subscribe();
     document.addEventListener('visibilitychange', function(){ if(!document.hidden){ loadMatch(); } });
 

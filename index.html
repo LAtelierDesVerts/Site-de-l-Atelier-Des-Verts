@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html data-look="" lang="fr">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://onesignal.com https://*.onesignal.com; connect-src 'self' https://fr.wikipedia.org https://*.supabase.co wss://*.supabase.co https://onesignal.com https://*.onesignal.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
@@ -646,7 +646,6 @@ html,body{overflow-x:clip}
 #jeux-root{align-items:stretch}#jeux-root .btn{min-height:48px;white-space:normal}#jeux-root .jeu{text-align:left}#jeux-root button:disabled{cursor:default}#jeux-root input{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:0;background:#fff;color:#111}#jeux-root ol{margin:0;padding-left:20px}
 @media(max-width:760px){.hero-crest{width:120px;order:-1}}
 </style>
-<script>try{var l=localStorage.getItem('adv-look');if(l)document.documentElement.setAttribute('data-look',l);}catch(e){}</script>
 <style>
 /* style du prochain match dès le premier affichage (plus de billet au chargement) */
 .cal-card.countdown-card{background:#0f4c32!important;border:0!important}
@@ -1512,7 +1511,6 @@ html,body{overflow-x:clip}
 <h3 class="set-groupe">Affichage</h3>
 <button type="button" id="set-taille">Texte : Normal</button>
 <button type="button" id="set-anim">Animations : Oui</button>
-<button type="button" id="set-look"></button>
 
 <h3 class="set-groupe">Le site</h3>
 <button type="button" id="set-install">Ajouter à l’écran d’accueil</button>
@@ -1521,20 +1519,7 @@ html,body{overflow-x:clip}
 <p><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · <a href="conditions.html" style="color:inherit">Conditions d’utilisation</a></p>
 <form method="dialog"><button>Fermer</button></form>
 </dialog>
-<script>
-(function(){
-  var btn=document.getElementById('set-look'), h=document.documentElement;
-  var looks=['','clair','fonce'], noms=['Vert','Blanc','Foncé'];
-  var saved=''; try{ saved=localStorage.getItem('adv-look')||''; }catch(e){}
-  var i=Math.max(0,looks.indexOf(saved));
-  function show(){ h.setAttribute('data-look',looks[i]); btn.textContent='Couleur : '+noms[i]; }
-  show();
-  btn.onclick=function(){
-    i=(i+1)%looks.length; show();
-    try{ localStorage.setItem('adv-look',looks[i]); }catch(e){}
-  };
-})();
-</script>
+<script>try{localStorage.removeItem('adv-look');}catch(e){}</script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)}, d=$('settings');
@@ -1727,8 +1712,8 @@ html:root[data-look="clair"] body :is(#x#x,.adv-suite){background:none!important
 })();
 </script>
 <style>
-html.adv-grand body{zoom:1.12}
-html.adv-tresgrand body{zoom:1.25}
+html.adv-grand body>:not(header){zoom:1.12}
+html.adv-tresgrand body>:not(header){zoom:1.25}
 html.adv-calme *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
 <script>
