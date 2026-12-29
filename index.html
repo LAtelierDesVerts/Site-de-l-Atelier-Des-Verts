@@ -1698,6 +1698,11 @@ html:root[data-look="clair"] body :is(#x#x,.adv-suite){background:none!important
     var b=e.target.closest('.adv-suite'); if(!b) return;
     var replie=b.previousElementSibling.classList.toggle('court');
     b.textContent=replie?'Lire l’article →':'Réduire';
+    // la carte change de taille et de place : on revient à son début
+    var carte=b.closest('.post-item'), tete=document.querySelector('header.site');
+    requestAnimationFrame(function(){
+      scrollTo({top:carte.getBoundingClientRect().top+scrollY-(tete?tete.offsetHeight:0)-8, behavior:'instant'});
+    });
   });
   ['home-posts','post-list'].forEach(function(id){
     var el=document.getElementById(id);
