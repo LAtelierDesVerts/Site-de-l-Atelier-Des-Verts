@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://fr.wikipedia.org https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* empêche un autre site d’afficher cette page dans un cadre piégé */if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location.href}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -313,6 +313,11 @@
       </div>
       <div class="field"><label for="eff-num">Numéro (facultatif)</label><input type="text" id="eff-num" inputmode="numeric" maxlength="2"></div>
       <div class="field"><label for="eff-photo">Photo (facultatif, remplace celle de Wikipédia)</label><input type="file" id="eff-photo" accept="image/*"></div>
+      <div id="eff-cadre" hidden style="text-align:center;margin:0 0 12px">
+        <p class="sub" style="margin:0 0 8px">Glisse la photo et zoome pour placer la tête dans l’ovale.</p>
+        <canvas id="eff-canvas" width="500" height="460" style="width:250px;max-width:100%;border-radius:14px;border:2px solid #cdb788;touch-action:none;cursor:grab"></canvas>
+        <input type="range" id="eff-zoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom" style="display:block;width:250px;max-width:100%;margin:8px auto 0">
+      </div>
       <label id="eff-photo-off-ligne" hidden><input type="checkbox" id="eff-photo-off"> Retirer la photo ajoutée</label>
       <button class="btn btn-gold" type="submit" id="eff-submit">Ajouter le joueur</button>
       <p class="msg" id="eff-msg"></p>
@@ -441,6 +446,7 @@
     editId = null; annuler.hidden = true;
     document.getElementById('eff-form').reset();
     document.getElementById('eff-photo-off-ligne').hidden = true;
+    fermerCadre();
     document.getElementById('eff-submit').textContent = 'Ajouter le joueur';
   }
   annuler.addEventListener('click', finModif);
@@ -454,6 +460,8 @@
     document.getElementById('eff-photo').value = '';
     document.getElementById('eff-photo-off').checked = false;
     document.getElementById('eff-photo-off-ligne').hidden = !b.dataset.photo;
+    if(b.dataset.photo) ouvrirCadre(b.dataset.photo, false);
+    else chercherWikipedia(b.dataset.name);
     document.getElementById('eff-submit').textContent = 'Enregistrer les modifications';
     document.getElementById('eff-form').scrollIntoView({block:'center'});
     document.getElementById('eff-name').focus();
@@ -469,9 +477,9 @@
     setMsg('eff-msg', 'Ajout en cours...', true);
     var id = editId;
     var data = { name: name, position: position, number: numRaw ? Number(numRaw) : null };
-    var fichier = document.getElementById('eff-photo').files[0];
-    if(document.getElementById('eff-photo-off').checked) data.photo_url = null;
-    var envoi = !fichier ? Promise.resolve() : reduirePhoto(fichier).then(function(image){
+    var retirer = document.getElementById('eff-photo-off').checked;
+    if(retirer) data.photo_url = null;
+    var envoi = retirer || !cadre.img || !cadre.modifie ? Promise.resolve() : photoCadree().then(function(image){
       var chemin = 'joueurs-' + Date.now() + '.jpg';
       return sb.storage.from('creations').upload(chemin, image, {contentType:'image/jpeg'}).then(function(up){
         if(up.error) throw up.error;
@@ -493,22 +501,86 @@
     });
   });
 
-  // réduit la photo (600 px maximum) avant l'envoi
-  function reduirePhoto(fichier){
+  // cadrage de la photo : on la glisse et on zoome, le résultat a la forme de la carte
+  var cadre = {img:null, zoom:1, x:0, y:0, modifie:false, tour:0};
+  var toile = document.getElementById('eff-canvas');
+  function dessiner(guide){
+    var c = toile.getContext('2d'), L = toile.width, H = toile.height;
+    var k = Math.max(L / cadre.img.width, H / cadre.img.height) * cadre.zoom;
+    var l = cadre.img.width * k, h = cadre.img.height * k;
+    // la photo couvre toujours tout le cadre
+    cadre.x = Math.min(0, Math.max(L - l, cadre.x));
+    cadre.y = Math.min(0, Math.max(H - h, cadre.y));
+    c.clearRect(0, 0, L, H);
+    c.drawImage(cadre.img, cadre.x, cadre.y, l, h);
+    if(guide){
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.setLineDash([10, 8]);
+      c.beginPath(); c.ellipse(L / 2, H * .43, L * .2, H * .29, 0, 0, 2 * Math.PI); c.stroke(); c.setLineDash([]);
+    }
+  }
+  function fermerCadre(){
+    cadre.img = null; cadre.modifie = false; cadre.tour++;
+    document.getElementById('eff-cadre').hidden = true;
+  }
+  function ouvrirCadre(src, nouveau){
+    fermerCadre();
+    var tour = cadre.tour, img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function(){
+      if(tour !== cadre.tour) return; // un autre joueur a été choisi entre-temps
+      cadre.img = img; cadre.zoom = 1; cadre.modifie = nouveau;
+      var k = Math.max(toile.width / img.width, toile.height / img.height);
+      cadre.x = (toile.width - img.width * k) / 2; cadre.y = 0;
+      document.getElementById('eff-zoom').value = 1;
+      document.getElementById('eff-cadre').hidden = false;
+      dessiner(true);
+    };
+    img.onerror = function(){ if(tour === cadre.tour) setMsg('eff-msg', 'Photo illisible.', false); };
+    img.src = src;
+  }
+  // sans photo ajoutée, on propose celle de Wikipédia à recadrer
+  function chercherWikipedia(nom){
+    fermerCadre();
+    var tour = cadre.tour;
+    var simple = function(t){ return t.replace(/\s*\(.*\)$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+    fetch('https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5' +
+          '&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=800&exintro=1&explaintext=1&exlimit=5' +
+          '&gsrsearch=' + encodeURIComponent(nom + ' football'))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(tour !== cadre.tour || !d.query) return;
+        var bons = Object.keys(d.query.pages).map(function(k){ return d.query.pages[k]; })
+          .filter(function(p){ return p.thumbnail && simple(p.title) === simple(nom) && /footballeur/i.test(p.extract || ''); });
+        var p = bons.filter(function(x){ return /Saint-Étienne/.test(x.extract); })[0] || (bons.length === 1 ? bons[0] : null);
+        if(p) ouvrirCadre(p.thumbnail.source, false);
+      }).catch(function(){});
+  }
+  document.getElementById('eff-photo').addEventListener('change', function(){
+    var f = this.files[0];
+    if(!f){ fermerCadre(); return; }
+    document.getElementById('eff-photo-off').checked = false;
+    ouvrirCadre(URL.createObjectURL(f), true);
+  });
+  document.getElementById('eff-zoom').addEventListener('input', function(){
+    if(!cadre.img) return;
+    var z = Number(this.value), r = z / cadre.zoom, cx = toile.width / 2, cy = toile.height * .43;
+    // on zoome autour du centre de l'ovale
+    cadre.x = cx - (cx - cadre.x) * r; cadre.y = cy - (cy - cadre.y) * r;
+    cadre.zoom = z; cadre.modifie = true; dessiner(true);
+  });
+  var prise = null;
+  toile.addEventListener('pointerdown', function(e){ prise = {x:e.clientX, y:e.clientY}; toile.setPointerCapture(e.pointerId); });
+  toile.addEventListener('pointermove', function(e){
+    if(!prise || !cadre.img) return;
+    var k = toile.width / toile.clientWidth;
+    cadre.x += (e.clientX - prise.x) * k; cadre.y += (e.clientY - prise.y) * k;
+    prise = {x:e.clientX, y:e.clientY}; cadre.modifie = true; dessiner(true);
+  });
+  ['pointerup','pointercancel'].forEach(function(n){ toile.addEventListener(n, function(){ prise = null; }); });
+  function photoCadree(){
     return new Promise(function(ok, non){
-      var url = URL.createObjectURL(fichier), img = new Image();
-      img.onload = function(){
-        var k = Math.min(1, 600 / Math.max(img.width, img.height));
-        var c = document.createElement('canvas');
-        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        var x = c.getContext('2d');
-        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-        x.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function(b){ b ? ok(b) : non(new Error('photo illisible')); }, 'image/jpeg', .85);
-      };
-      img.onerror = function(){ URL.revokeObjectURL(url); non(new Error('photo illisible')); };
-      img.src = url;
+      dessiner(false);
+      toile.toBlob(function(b){ dessiner(true); b ? ok(b) : non(new Error('photo illisible')); }, 'image/jpeg', .88);
     });
   }
 
