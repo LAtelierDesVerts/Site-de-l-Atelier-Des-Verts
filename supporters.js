@@ -113,16 +113,25 @@
       formBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.f === state.formation); });
     }
 
-    // Photos Wikipédia : gardées seulement si l'article parle bien de Saint-Étienne
+    // Photos Wikipédia : article au nom exact du joueur et qui parle de football
     var photos = {};
+    function simple(t){
+      return t.replace(/\s*\(.*\)$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
     function chargerPhoto(name){
       if(!name || name in photos) return;
       photos[name] = null;
-      fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name.replace(/ /g, '_')))
+      fetch('https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5' +
+            '&prop=pageimages|extracts|info&piprop=thumbnail&pithumbsize=240&exintro=1&explaintext=1&exlimit=5&inprop=url' +
+            '&gsrsearch=' + encodeURIComponent(name + ' football'))
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
-          if(!d || !d.thumbnail || !/Saint-Étienne/.test(d.extract || '')) return;
-          photos[name] = {img: d.thumbnail.source, page: d.content_urls.desktop.page};
+          var pages = d && d.query ? Object.keys(d.query.pages).map(function(k){ return d.query.pages[k]; }) : [];
+          var bons = pages.filter(function(p){ return p.thumbnail && simple(p.title) === simple(name) && /footballeur/i.test(p.extract || ''); });
+          // en cas d'homonymes, celui qui est lié à Saint-Étienne ; sinon seulement s'il est seul
+          var p = bons.filter(function(x){ return /Saint-Étienne/.test(x.extract); })[0] || (bons.length === 1 ? bons[0] : null);
+          if(!p) return;
+          photos[name] = {img: p.thumbnail.source, page: p.fullurl};
           if(editingIndex === null) renderPitch();
         }).catch(function(){});
     }
@@ -157,8 +166,9 @@
         el.innerHTML = '<span class="f11-num' + (num !== null ? ' numero' : '') + '">' + (num !== null ? esc(num) : s.pos) + '</span>' +
           '<span class="f11-name' + (name ? '">' + esc(name) : ' vide">▾') + '</span>';
         if(joueur){
-          chargerPhoto(joueur.name);
-          var photo = photos[joueur.name];
+          // la photo ajoutée dans l'admin passe avant celle de Wikipédia
+          if(!joueur.photo_url) chargerPhoto(joueur.name);
+          var photo = joueur.photo_url ? {img: joueur.photo_url} : photos[joueur.name];
           if(photo){
             var rond = el.querySelector('.f11-num');
             rond.className = 'f11-num photo';
@@ -171,7 +181,7 @@
       });
       var liens = Object.keys(state.players).map(function(k){
         var n = state.players[k], j = effectif.filter(function(x){ return x.name.toLowerCase() === n.toLowerCase(); })[0];
-        return j && photos[j.name] ? '<a href="' + esc(photos[j.name].page) + '" target="_blank" rel="noopener">' + esc(j.name) + '</a>' : '';
+        return j && !j.photo_url && photos[j.name] ? '<a href="' + esc(photos[j.name].page) + '" target="_blank" rel="noopener">' + esc(j.name) + '</a>' : '';
       }).filter(Boolean);
       credits.innerHTML = liens.length ? 'Photos Wikipédia / Wikimedia Commons : ' + liens.join(', ') : '';
     }

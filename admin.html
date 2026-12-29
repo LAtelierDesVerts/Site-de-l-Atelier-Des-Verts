@@ -312,6 +312,8 @@
         </select>
       </div>
       <div class="field"><label for="eff-num">Numéro (facultatif)</label><input type="text" id="eff-num" inputmode="numeric" maxlength="2"></div>
+      <div class="field"><label for="eff-photo">Photo (facultatif, remplace celle de Wikipédia)</label><input type="file" id="eff-photo" accept="image/*"></div>
+      <label id="eff-photo-off-ligne" hidden><input type="checkbox" id="eff-photo-off"> Retirer la photo ajoutée</label>
       <button class="btn btn-gold" type="submit" id="eff-submit">Ajouter le joueur</button>
       <p class="msg" id="eff-msg"></p>
     </form>
@@ -417,9 +419,10 @@
     }
     el.innerHTML = rows.map(function(j){
       return '<div class="row">' +
+        (j.photo_url ? '<img src="' + esc(j.photo_url) + '" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top;flex:none">' : '') +
         '<div class="meta"><strong>' + (j.number != null ? '#' + esc(j.number) + ' ' : '') + esc(j.name) + '</strong>' +
         '<span>' + esc(POSTES_LABEL[j.position] || j.position) + '</span></div>' +
-        '<button type="button" class="btn btn-gold edit-joueur" style="flex:none;font-size:11px;padding:7px 10px;width:auto" data-id="' + esc(j.id) + '" data-name="' + esc(j.name) + '" data-pos="' + esc(j.position) + '" data-num="' + esc(j.number == null ? '' : j.number) + '">Modifier</button>' +
+        '<button type="button" class="btn btn-gold edit-joueur" style="flex:none;font-size:11px;padding:7px 10px;width:auto" data-id="' + esc(j.id) + '" data-name="' + esc(j.name) + '" data-pos="' + esc(j.position) + '" data-num="' + esc(j.number == null ? '' : j.number) + '" data-photo="' + esc(j.photo_url || '') + '">Modifier</button>' +
         '<button type="button" class="btn btn-danger del" data-kind="joueur" data-id="' + esc(j.id) + '">Supprimer</button>' +
         '</div>';
     }).join('');
@@ -437,6 +440,7 @@
   function finModif(){
     editId = null; annuler.hidden = true;
     document.getElementById('eff-form').reset();
+    document.getElementById('eff-photo-off-ligne').hidden = true;
     document.getElementById('eff-submit').textContent = 'Ajouter le joueur';
   }
   annuler.addEventListener('click', finModif);
@@ -447,6 +451,9 @@
     document.getElementById('eff-name').value = b.dataset.name;
     document.getElementById('eff-pos').value = b.dataset.pos;
     document.getElementById('eff-num').value = b.dataset.num;
+    document.getElementById('eff-photo').value = '';
+    document.getElementById('eff-photo-off').checked = false;
+    document.getElementById('eff-photo-off-ligne').hidden = !b.dataset.photo;
     document.getElementById('eff-submit').textContent = 'Enregistrer les modifications';
     document.getElementById('eff-form').scrollIntoView({block:'center'});
     document.getElementById('eff-name').focus();
@@ -462,8 +469,18 @@
     setMsg('eff-msg', 'Ajout en cours...', true);
     var id = editId;
     var data = { name: name, position: position, number: numRaw ? Number(numRaw) : null };
-    var demande = id ? sb.from('effectif').update(data).eq('id', id).select() : sb.from('effectif').insert(data);
-    demande.then(function(res){
+    var fichier = document.getElementById('eff-photo').files[0];
+    if(document.getElementById('eff-photo-off').checked) data.photo_url = null;
+    var envoi = !fichier ? Promise.resolve() : reduirePhoto(fichier).then(function(image){
+      var chemin = 'joueurs-' + Date.now() + '.jpg';
+      return sb.storage.from('creations').upload(chemin, image, {contentType:'image/jpeg'}).then(function(up){
+        if(up.error) throw up.error;
+        data.photo_url = sb.storage.from('creations').getPublicUrl(chemin).data.publicUrl;
+      });
+    });
+    envoi.then(function(){
+      return id ? sb.from('effectif').update(data).eq('id', id).select() : sb.from('effectif').insert(data);
+    }).then(function(res){
       if(res.error) throw res.error;
       if(id && !res.data.length) throw new Error('aucune modification autorisée');
       setMsg('eff-msg', id ? 'Joueur modifié.' : 'Joueur ajouté.', true);
@@ -475,6 +492,25 @@
       submitBtn.disabled = false;
     });
   });
+
+  // réduit la photo (600 px maximum) avant l'envoi
+  function reduirePhoto(fichier){
+    return new Promise(function(ok, non){
+      var url = URL.createObjectURL(fichier), img = new Image();
+      img.onload = function(){
+        var k = Math.min(1, 600 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        var x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(b){ b ? ok(b) : non(new Error('photo illisible')); }, 'image/jpeg', .85);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); non(new Error('photo illisible')); };
+      img.src = url;
+    });
+  }
 
   // ---------- Matches ----------
   function fmtMatchDateAdmin(iso){
