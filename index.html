@@ -2446,5 +2446,20 @@ html:root body :is(#f11-pitch,#f11-banc):is(#f11-pitch,#f11-banc):is(#f11-pitch,
 html:root body #f11-pitch#f11-pitch#f11-pitch{aspect-ratio:68/105!important;height:auto!important;min-height:0!important}
 html:root body #f11-pitch#f11-pitch#f11-pitch .f11-slot:first-child{top:91%!important}
 </style>
+<style>
+/* Correctif : les remplaçants ne doivent pas reprendre le grand format des titulaires */
+html:root body #f11-banc#f11-banc#f11-banc#f11-banc .f11-slot .f11-num{
+  aspect-ratio:auto;width:42px;height:40px;font-size:.85rem;margin:0 auto
+}
+html:root body #f11-banc#f11-banc#f11-banc#f11-banc .f11-slot .f11-name{
+  width:auto;max-width:86px;margin:2px auto 0;padding:2px 6px;
+  border:0;border-radius:99px;background:#fff;color:#07351f;font-size:.66rem
+}
+html:root body #f11-banc#f11-banc#f11-banc#f11-banc .f11-slot .f11-name.vide{
+  width:20px;height:20px;padding:0;line-height:18px;font-size:.95rem;
+  background:rgba(7,53,31,.75);color:#fff;border:1px dashed rgba(255,255,255,.8);
+  border-radius:50%
+}
+</style>
 </body>
 </html>
