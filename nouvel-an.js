@@ -12,21 +12,28 @@
   c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';
   document.documentElement.appendChild(c);
-  // la pastille brille
-  if(ruban.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ruban.animate(
-    [{boxShadow:'0 0 2px #ffd766'}, {boxShadow:'0 0 18px #ffd766'}], {duration:1200, direction:'alternate', iterations:Infinity});
-  var calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(ruban.animate) ruban.animate([{boxShadow:'0 0 2px #ffd766'}, {boxShadow:'0 0 18px #ffd766'}], {duration:1200, direction:'alternate', iterations:Infinity});
   var COULEURS = ['#ffd766', '#ffffff', '#3ddc84', '#cdb788'];
 
   var fusees = [], pluie = [];
   function hasard(a, b){ return a + Math.random() * (b - a); }
   function teinte(){ return COULEURS[Math.floor(Math.random() * COULEURS.length)]; }
-  var force = false;
-  function anime(){ return force || (!calme.matches && !document.documentElement.classList.contains('adv-calme')); }
-  // animations coupées (téléphone ou réglage du site) : un toucher sur la pastille les lance quand même
-  if(!anime()) ruban.textContent += ' · touche ici 🎆';
-  ruban.style.cursor = 'pointer';
-  ruban.addEventListener('click', function(){ force = true; ruban.textContent = ruban.textContent.replace(' · touche ici 🎆', ''); });
+  // activé par défaut ; le choix fait dans les paramètres est gardé sur le téléphone
+  var actif = true;
+  try{ actif = localStorage.getItem('adv-nouvel-an') !== 'non'; }catch(e){}
+  function anime(){ return actif && !document.documentElement.classList.contains('adv-calme'); }
+  var repere = document.getElementById('set-anim');
+  if(repere){
+    var bouton = document.createElement('button');
+    bouton.type = 'button'; bouton.id = 'set-nouvel-an'; bouton.className = repere.className;
+    function libelle(){ bouton.textContent = '🎆 Nouvel an : ' + (actif ? 'Oui' : 'Non'); ruban.hidden = !actif; }
+    bouton.onclick = function(){
+      actif = !actif; libelle();
+      try{ localStorage.setItem('adv-nouvel-an', actif ? 'oui' : 'non'); }catch(e){}
+    };
+    libelle();
+    repere.insertAdjacentElement('afterend', bouton);
+  }
   function exploser(cx, cy, n){
     var couleur = teinte();
     for(var i = 0; i < n && p.length < 450; i++){
