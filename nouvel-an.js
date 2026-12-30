@@ -11,7 +11,7 @@
   var c = document.createElement('canvas'), x = c.getContext('2d'), p = [], dernier = 0;
   c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';
-  document.body.appendChild(c);
+  document.documentElement.appendChild(c);
   // la pastille brille
   if(ruban.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ruban.animate(
     [{boxShadow:'0 0 2px #ffd766'}, {boxShadow:'0 0 18px #ffd766'}], {duration:1200, direction:'alternate', iterations:Infinity});
@@ -21,7 +21,12 @@
   var fusees = [], pluie = [];
   function hasard(a, b){ return a + Math.random() * (b - a); }
   function teinte(){ return COULEURS[Math.floor(Math.random() * COULEURS.length)]; }
-  function anime(){ return !calme.matches && !document.documentElement.classList.contains('adv-calme'); }
+  var force = false;
+  function anime(){ return force || (!calme.matches && !document.documentElement.classList.contains('adv-calme')); }
+  // animations coupées (téléphone ou réglage du site) : un toucher sur la pastille les lance quand même
+  if(!anime()) ruban.textContent += ' · touche ici 🎆';
+  ruban.style.cursor = 'pointer';
+  ruban.addEventListener('click', function(){ force = true; ruban.textContent = ruban.textContent.replace(' · touche ici 🎆', ''); });
   function exploser(cx, cy, n){
     var couleur = teinte();
     for(var i = 0; i < n && p.length < 450; i++){
