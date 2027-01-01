@@ -824,10 +824,10 @@ html,body{overflow-x:clip}
 
 <section class="adv" data-page="accueil"><div class="wrap adv-grid">
 <article class="adv-card"><h2>Communauté</h2><p>Donnez votre pronostic pour le prochain match. <span id="baro-home" style="display:block">Votez aussi dans le Baromètre Vert.</span></p><a class="btn btn-gold" href="#communaute">Participer</a></article>
-<article class="adv-card"><h2>Espace Jeux</h2><p>Quiz ASSE, Devine le joueur et Quiz des saisons.</p><a class="btn btn-ghost" href="#jeux">Jouer</a></article>
+<article class="adv-card"><h2>Espace Jeux</h2><p>Quiz ASSE, Devine le joueur, Quiz des saisons et la Roue des pénaltys.</p><a class="btn btn-ghost" href="#jeux">Jouer</a></article>
 <article class="adv-card"><h2>Le projet</h2><p>L’Atelier Des Verts est un projet indépendant, né de la passion pour l’ASSE et de l’envie de créer.</p><a class="btn btn-ghost" href="#apropos">En savoir plus</a></article>
 </div></section>
-<section class="adv" data-page="jeux" hidden><div class="wrap"><h2 class="adv-h">Jeux</h2><p class="adv-p">Trois jeux pour tester votre mémoire verte.</p><div id="jeux-root" class="adv-card"><noscript>Activez JavaScript pour jouer.</noscript></div></div></section>
+<section class="adv" data-page="jeux" hidden><div class="wrap"><h2 class="adv-h">Jeux</h2><p class="adv-p">Quatre jeux pour les supporters des Verts.</p><div id="jeux-root" class="adv-card"><noscript>Activez JavaScript pour jouer.</noscript></div><iframe id="roue-penaltys" src="penaltys.html" title="Roue des pénaltys" loading="lazy" style="display:block;width:100%;max-width:448px;height:640px;margin:20px auto 0;border:0;border-radius:18px"></iframe></div></section>
 <nav class="adv-sub wrap" data-page="calendrier" hidden><a href="#actu">Actualités</a></nav>
 <section id="calendrier" class="calendrier" data-page="calendrier" hidden>
   <div class="wrap">
@@ -2541,6 +2541,40 @@ html:root body #f11-banc#f11-banc#f11-banc#f11-banc .f11-slot .f11-name.vide{
     });
   }, {threshold:.05});
   document.querySelectorAll('section').forEach(function(el){ vu.observe(el); });
+})();
+</script>
+<style>
+#mini-roue{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none!important;cursor:pointer}
+#mini-roue[hidden]{display:none}
+#mini-roue i{width:58px;height:58px;border-radius:50%;border:4px solid #e3c878;box-shadow:0 4px 14px #0008;background:radial-gradient(circle,#e3c878 0 18%,#0000 20%),repeating-conic-gradient(#118a4b 0 60deg,#f4f1e4 0 120deg);animation:mini-tourne 8s linear infinite}
+#mini-roue b{padding:3px 8px;border-radius:99px;background:#06281b;color:#fff;font:800 11px system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+@keyframes mini-tourne{to{transform:rotate(360deg)}}
+</style>
+<button type="button" id="mini-roue" aria-label="Roue des pénaltys"><i></i><b>NOUVEAU</b></button>
+<script>
+(function(){
+  var m=document.getElementById('mini-roue'), t=m.querySelector('b');
+  function maj(){
+    var e=null; try{ e=JSON.parse(localStorage.getItem('rouePenaltys')); }catch(x){}
+    var txt='NOUVEAU';
+    if(e){
+      var reste=e.fin?e.fin-Date.now():0;
+      if(reste>0){
+        var s=Math.ceil(reste/1000);
+        txt=[s/3600,s%3600/60,s%60].map(function(n){return String(n|0).padStart(2,'0');}).join(':');
+      } else if(e.fin||!e.tours) txt='5 tirs dispo';
+      else if(e.tours<5) txt=(5-e.tours)+' tour'+(e.tours<4?'s':'')+' dispo';
+      else txt='À toi de tirer';
+    }
+    t.textContent=txt;
+    m.hidden=location.hash==='#jeux';
+  }
+  m.addEventListener('click',function(){
+    location.hash='#jeux';
+    setTimeout(function(){ var f=document.getElementById('roue-penaltys'); if(f) f.scrollIntoView({behavior:'smooth'}); },100);
+  });
+  window.addEventListener('hashchange',maj);
+  setInterval(maj,1000); maj();
 })();
 </script>
 </body>
