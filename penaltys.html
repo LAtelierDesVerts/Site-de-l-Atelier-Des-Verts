@@ -263,7 +263,8 @@ for(let i=0;i<=34;i++){const k=i/34;ligne(20+600*k,130,66+508*k,168)}};
 J.save();J.translate(1.2,1.6);J.strokeStyle='#00000045';J.lineWidth=1.4;mailles();J.restore();
 J.strokeStyle='#e8ece966';J.lineWidth=.9;mailles();
 [[6,'#4f585d'],[4,'#9ba4a9'],[1.4,'#e4e8ea']].forEach(([w,col])=>{J.lineWidth=w;J.strokeStyle=col;ligne(20,130,66,168);ligne(620,130,574,168);ligne(66,168,574,168);ligne(66,168,66,362);ligne(574,168,574,362);ligne(66,362,574,362);ligne(20,390,66,362);ligne(620,390,574,362)})}
-function dessin(t){requestAnimationFrame(dessin);if($('s2').hidden)return;
+function dessin(){requestAnimationFrame(dessin);if($('s2').hidden)return;
+const t=performance.now(); // même horloge que le départ du tir (vol.t0)
 const hm=anim.humeur===2?1:anim.humeur===1?2:0;J.fillStyle='#4a655b';J.fillRect(0,0,640,300);
 tribune(t,hm);
 fumigenes(t);
@@ -277,7 +278,7 @@ const fx=but?Math.max(90,Math.min(550,320+(vol.b.x-320)*.85)):0,fy=but?Math.max(
 filet(but&&dt>220?{x:fx,y:fy}:null,dt-220);
 J.drawImage(cadre,0,0);
 anim.humeur=vol&&t-vol.t0>vol.duree?(vol.arret?1:vol.res.endsWith('but !')?2:0):0;
-const repos=vol?Math.max(0,1-(t-vol.t0)/180):1,pret=geste&&!vol?1:0;
+const repos=vol?Math.max(0,Math.min(1,1-(t-vol.t0)/180)):1,pret=geste&&!vol?1:0;
 anim.saut+=((pret?Math.abs(Math.sin(t/150))*24:0)-anim.saut)*.3;
 anim.plie=repos*(pret?5:6+6*Math.sin(t/230));anim.bras=repos*Math.sin(t/(pret?110:330));
 const pas=repos*Math.sin(t/480)*(pret?8:20);
