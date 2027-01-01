@@ -827,7 +827,7 @@ html,body{overflow-x:clip}
 <article class="adv-card"><h2>Espace Jeux</h2><p>Quiz ASSE, Devine le joueur, Quiz des saisons et la Roue des pénaltys.</p><a class="btn btn-ghost" href="#jeux">Jouer</a></article>
 <article class="adv-card"><h2>Le projet</h2><p>L’Atelier Des Verts est un projet indépendant, né de la passion pour l’ASSE et de l’envie de créer.</p><a class="btn btn-ghost" href="#apropos">En savoir plus</a></article>
 </div></section>
-<section class="adv" data-page="jeux" hidden><div class="wrap"><h2 class="adv-h">Jeux</h2><p class="adv-p">Quatre jeux pour les supporters des Verts.</p><div id="jeux-root" class="adv-card"><noscript>Activez JavaScript pour jouer.</noscript></div><iframe id="roue-penaltys" src="penaltys.html" title="Roue des pénaltys" loading="lazy" style="display:block;width:100%;max-width:448px;height:640px;margin:20px auto 0;border:0;border-radius:18px"></iframe></div></section>
+<section class="adv" data-page="jeux" hidden><div class="wrap"><h2 class="adv-h">Jeux</h2><p class="adv-p">Quatre jeux pour les supporters des Verts.</p><div id="jeux-root" class="adv-card"><noscript>Activez JavaScript pour jouer.</noscript></div><iframe allow="fullscreen" allowfullscreen id="roue-penaltys" src="penaltys.html" title="Roue des pénaltys" loading="lazy" style="display:none;width:100%;max-width:448px;height:640px;margin:20px auto 0;border:0;border-radius:18px"></iframe></div></section>
 <nav class="adv-sub wrap" data-page="calendrier" hidden><a href="#actu">Actualités</a></nav>
 <section id="calendrier" class="calendrier" data-page="calendrier" hidden>
   <div class="wrap">
@@ -2571,10 +2571,63 @@ html:root body #f11-banc#f11-banc#f11-banc#f11-banc .f11-slot .f11-name.vide{
   }
   m.addEventListener('click',function(){
     location.hash='#jeux';
-    setTimeout(function(){ var f=document.getElementById('roue-penaltys'); if(f) f.scrollIntoView({behavior:'smooth'}); },100);
+    setTimeout(function(){ if(window.ouvrirRoue) window.ouvrirRoue(); },100);
   });
   window.addEventListener('hashchange',maj);
   setInterval(maj,1000); maj();
+})();
+</script>
+<style>#roue-penaltys.plein{position:fixed!important;inset:0;z-index:2147483647;width:100%!important;max-width:none!important;height:100%!important;height:100dvh!important;margin:0!important;border-radius:0!important;background:#06281b}</style>
+<script>
+// plein écran demandé par le jeu
+window.addEventListener('message',function(e){
+  var f=document.getElementById('roue-penaltys');
+  if(!f||e.source!==f.contentWindow||!e.data||typeof e.data.pleinPenaltys!=='boolean')return;
+  f.classList.toggle('plein',e.data.pleinPenaltys);
+  document.documentElement.style.overflow=e.data.pleinPenaltys?'hidden':'';
+});
+window.addEventListener('hashchange',function(){
+  var f=document.getElementById('roue-penaltys');
+  if(f&&f.classList.contains('plein'))f.contentWindow.postMessage('quitterPlein','*');
+});
+// le cadre des pénaltys prend toute la hauteur du jeu : seule la page défile
+window.addEventListener('message',function(e){
+  var f=document.getElementById('roue-penaltys');
+  if(!f||e.source!==f.contentWindow||!e.data||!(e.data.hauteurPenaltys>0))return;
+  f.style.height=e.data.hauteurPenaltys+'px';
+  e.source.postMessage('hauteurOk','*');
+});
+</script>
+<script>
+// la Roue des pénaltys : une carte comme les autres jeux, le jeu s'ouvre au clic
+(function(){
+  var jeux=document.getElementById('jeux-root'), f=document.getElementById('roue-penaltys');
+  if(!jeux||!f) return;
+  var retour=document.createElement('button');
+  retour.type='button'; retour.className='btn'; retour.textContent='← Retour aux jeux'; retour.hidden=true;
+  retour.style.cssText='display:block;margin:12px auto 0';
+  f.before(retour);
+  function montrer(on){
+    jeux.style.display=on?'none':'';
+    f.style.display=on?'block':'none';
+    retour.hidden=!on; retour.style.display=on?'block':'none';
+    if(on) f.scrollIntoView({behavior:'smooth'});
+  }
+  window.ouvrirRoue=function(){ montrer(true); };
+  retour.onclick=function(){ montrer(false); };
+  montrer(false);
+  function carte(){
+    var autres=jeux.querySelectorAll('.adv-jeu:not(#carte-roue)'), c=document.getElementById('carte-roue');
+    if(!autres.length){ if(c) c.remove(); return; }
+    if(c) return;
+    c=document.createElement('button'); c.type='button'; c.id='carte-roue'; c.className=autres[0].className;
+    [['span','ico','⚽'],['b','','Roue des pénaltys'],['span','','Tourne la roue et tire 5 pénaltys.'],['span','go','Jouer']].forEach(function(x){
+      var n=document.createElement(x[0]); n.className=x[1]; n.textContent=x[2]; c.append(n);
+    });
+    c.onclick=function(e){ e.stopPropagation(); montrer(true); };
+    autres[autres.length-1].after(c);
+  }
+  new MutationObserver(carte).observe(jeux,{childList:true,subtree:true}); carte();
 })();
 </script>
 </body>

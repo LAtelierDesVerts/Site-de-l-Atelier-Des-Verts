@@ -19,10 +19,18 @@ main::before,.fin{content:"";display:block;height:14px;margin:-14px -14px 0;back
 .gk div{padding:8px 2px;border-radius:10px;background:#0d4a31;font-size:13px}
 .gk b{display:block;font-size:26px}.gk i{display:block;font-style:normal;color:#e3c878}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;text-align:left;font-size:14px}dt{font-weight:800}dd{margin:0;color:#cfe3d6}
+#plein{background:transparent;color:#e3c878;border:2px solid #e3c878}
+.plein body{min-height:100vh;min-height:100dvh}
+.plein h1,.plein .bloc,.plein .fin,.plein main::before{display:none}
+.plein main{max-width:none;padding:8px 0;min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+.plein #plein{width:calc(100% - 16px);margin:10px auto 0}
+.plein #jeu,.plein #roue{margin:0 auto;width:min(100%,max(430px,(100vh - 170px) * .97))}
+.plein #roue{width:min(100%,max(430px,(100vh - 210px) * .94))}
 </style></head><body><main>
 <h1>Roue des pénaltys</h1>
 <section id="s1"><canvas id="roue" width="640" height="680" aria-label="Roue des gardiens"></canvas><p id="m1">Tourne la roue pour connaître ton gardien.</p><button id="go">Tourner la roue</button><button id="suite" hidden>Tirer les pénaltys</button></section>
 <section id="s2" hidden><canvas id="jeu" width="640" height="620" aria-label="But : glisse le doigt pour tirer"></canvas><p id="m2" aria-live="polite"></p><button id="retour" hidden>Revenir à la roue</button></section>
+<button id="plein" type="button" aria-pressed="false">Plein écran</button>
 <div class="bloc"><h2>Les gardiens</h2><div class="gk"><div><b>30</b>Larsonneur<i aria-label="Niveau 3 sur 3">★★★</i></div><div><b>1</b>Ndiaye<i aria-label="Niveau 2 sur 3">★★☆</i></div><div><b>40</b>Lavallée<i aria-label="Niveau 1 sur 3">★☆☆</i></div></div></div>
 <div class="bloc"><h2>Comment tirer</h2><dl><dt>Tir placé</dt><dd>Glisse tout droit</dd><dt>Boulet de canon</dt><dd>Glisse très vite</dd><dt>Lob</dt><dd>Glisse lentement</dd><dt>Enroulée</dt><dd>Dessine une courbe</dd><dt>Flottant</dt><dd>Fais un zigzag</dd></dl></div>
 <div class="fin"></div>
@@ -86,8 +94,10 @@ const c=droite>25&&gauche<-25?{nom:'Tir flottant',vague:Math.min(90,droite-gauch
 :v<.7?{nom:'Lob',lob:190,duree:1300,k:.55}
 :v>1.8?{nom:'Boulet de canon',duree:360,k:.6,fort:true}
 :{nom:'Tir placé',duree:650,k:1};
-tirer({x:320+dx*1.25,y:540+dy*1.25},c)};
-function tirer(b,c){const dedans=b.x>30&&b.x<610&&b.y>138&&b.y<400;b.y=Math.min(b.y,380);const niv=gardien[1],reac=niv.reac+niv.effet*(c.lob?900:c.vague?450:c.courbe?300:0),vit=niv.vit;
+const cible={x:320+dx*1.25,y:540+dy*1.25};
+// tir trop court : le ballon roule jusqu'au but
+tirer(cible,cible.y>400?{nom:'Tir roulé',duree:1100,k:1}:c)};
+function tirer(b,c){b.y=Math.min(b.y,380);const dedans=b.x>30&&b.x<610&&b.y>138;const niv=gardien[1],reac=niv.reac+niv.effet*(c.lob?900:c.vague?450:c.courbe?300:0),vit=niv.vit;
 const dx=b.x-320,dy=b.y-292,d=Math.hypot(dx,dy)||1,portee=Math.min(d,Math.max(0,c.duree-reac)*vit),p={x:320+dx*portee/d,y:292+dy*portee/d};
 let arret=dedans&&d-portee<niv.portee;
 let cote=b.x<320?-1:1,ec=Math.abs(b.x-320);let plongeon=ec>60;
@@ -323,4 +333,25 @@ roue();accueil();requestAnimationFrame(dessin);
 if(window.frameElement){document.body.style.minHeight='0';new ResizeObserver(()=>{const h=document.querySelector('main').offsetHeight;if(h)frameElement.style.height=h+'px'}).observe(document.querySelector('main'))}
 </script><script>
 if(window.frameElement){document.body.style.minHeight='0';const m=document.querySelector('main'),h=()=>{const v=m.offsetHeight;if(v>100)frameElement.style.height=v+'px'};new ResizeObserver(h).observe(m);h()}
+</script><script>
+// plein écran : le site agrandit le cadre (message), le navigateur masque ses barres s'il le permet
+(function(){
+  var d=document,h=d.documentElement,b=d.getElementById('plein');
+  function mettre(on){
+    h.classList.toggle('plein',on);
+    b.textContent=on?'Quitter le plein écran':'Plein écran';
+    b.setAttribute('aria-pressed',on);
+    if(window.parent!==window)parent.postMessage({pleinPenaltys:on},'*');
+    if(!on&&d.fullscreenElement)d.exitFullscreen().catch(function(){});
+    window.scrollTo(0,0);
+  }
+  b.onclick=function(){
+    var on=!h.classList.contains('plein');
+    mettre(on);
+    if(on&&h.requestFullscreen)h.requestFullscreen().catch(function(){});
+  };
+  d.addEventListener('fullscreenchange',function(){ if(!d.fullscreenElement&&h.classList.contains('plein'))mettre(false); });
+  d.addEventListener('keydown',function(e){ if(e.key==='Escape'&&h.classList.contains('plein'))mettre(false); });
+  window.addEventListener('message',function(e){ if(e.data==='quitterPlein')mettre(false); });
+})();
 </script></body></html>
